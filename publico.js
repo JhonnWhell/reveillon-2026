@@ -315,12 +315,13 @@ async function prepararArquivo(arq) {
 async function enviarEncartes() {
   const arqs = Array.from($("enc-arquivo").files || []);
   const res = $("enc-resultado");
-  if (!arqs.length) return aviso("Escolha uma foto ou PDF.", "error");
+  if (!arqs.length) { res.textContent = "Escolha uma foto ou PDF primeiro."; return; }
   const btn = $("btn-enviar-encarte"); btn.disabled = true;
   let ok = 0, rep = 0;
   try {
     for (let i = 0; i < arqs.length; i++) {
-      carregando("Enviando " + (i + 1) + " de " + arqs.length + "...");
+      const msg = "Enviando " + (i + 1) + " de " + arqs.length + "... não feche esta página.";
+      carregando(msg); res.textContent = msg; btn.textContent = "Enviando...";
       const a = await prepararArquivo(arqs[i]);
       const r = await apiPost({ acao: "enviar_encarte", nome_arquivo: a.nome, mime: a.mime, base64: a.base64, mercado: $("enc-mercado").value, enviado_por: $("enc-quem").value });
       if (r.repetido) rep++; else ok++;
@@ -328,7 +329,10 @@ async function enviarEncartes() {
     esconderAviso();
     res.textContent = "Recebido! " + ok + " arquivo(s) novo(s)" + (rep ? ", " + rep + " já tinha(m) sido enviado(s)" : "") + ". Obrigado.";
     $("enc-arquivo").value = ""; $("enc-previa").innerHTML = "";
-  } catch (e) { aviso(e.message, "error"); } finally { pronto(); btn.disabled = false; }
+  } catch (e) {
+    res.textContent = "Não foi enviado: " + e.message + (ok ? " (" + ok + " arquivo(s) chegaram antes do erro)" : "");
+    aviso(e.message, "error");
+  } finally { pronto(); btn.disabled = false; btn.textContent = "Enviar"; }
 }
 
 /* ---------------- quem vai ---------------- */
@@ -356,6 +360,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   $("btn-abrir-edicao").addEventListener("click", abrirEdicao);
   $("btn-encarte").addEventListener("click", function () { ir("tela-encarte"); });
   $("btn-quem-vai").addEventListener("click", montarQuemVai);
+  $("btn-enviar-encarte").addEventListener("click", enviarEncartes);
   $("btn-proximo").addEventListener("click", function () {
     const erro = validarPasso();
     if (erro) return aviso(erro, "error");
