@@ -5,12 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Inscrição e cardápio do Réveillon 2026/2027 (janta de 31/12 e almoço de 01/01)." />
   <title>Réveillon 2026/2027 — Inscrição e cardápio</title>
-  <link rel="stylesheet" href="style.css?v=2026121403" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#0f1f3d" />
+  <script src="tema-inicial.js?v=2026121404"></script>
+  <link rel="stylesheet" href="style.css?v=2026121404" />
 </head>
 <body>
   <header class="topo" role="banner">
     <div class="topo-titulo" id="titulo-site">Réveillon 26/27</div>
     <div class="topo-acoes">
+      <div class="tema-ctrl" role="group" aria-label="Cores da tela">
+        <button type="button" class="tema-btn" data-tema="claro" aria-pressed="false" aria-label="Tema claro" title="Claro"><span data-icone="sol"></span></button>
+        <button type="button" class="tema-btn" data-tema="escuro" aria-pressed="false" aria-label="Tema escuro" title="Escuro"><span data-icone="lua"></span></button>
+        <button type="button" class="tema-btn" data-tema="auto" aria-pressed="true" aria-label="Tema automático (igual ao aparelho)" title="Automático"><span data-icone="auto"></span></button>
+      </div>
       <div class="fonte-ctrl" role="group" aria-label="Ajustar tamanho da letra">
         <button type="button" class="fonte-btn" data-fonte="menos" aria-label="Diminuir letra">A−</button>
         <span class="fonte-valor" aria-live="polite">100%</span>
@@ -32,12 +42,15 @@
 
     <!-- INÍCIO -->
     <section id="tela-inicio" class="screen" aria-labelledby="h-inicio">
-      <div class="hero">
+      <div class="hero ceu moldura">
+        <canvas id="fogos" aria-hidden="true"></canvas>
+        <button type="button" class="btn-pausar-fogos hidden" aria-pressed="false"><span data-icone="fogos"></span> Pausar fogos</button>
         <h1 id="h-inicio">Réveillon 2026/2027</h1>
         <p>Que alegria reunir a família para celebrar a virada do ano com muita união, carinho e comida boa!</p>
         <div id="aviso-publico" class="info-banner hidden" role="note"></div>
       </div>
       <div class="card">
+        <div class="divisor" aria-hidden="true"></div>
         <h2>Os eventos</h2>
         <div id="lista-eventos" class="evento-grid"></div>
         <p id="info-corte" class="helper-text"></p>
@@ -45,28 +58,28 @@
       <div class="acoes-grid">
         <button id="btn-inscrever" type="button" class="acao-card btn" style="text-align:left; width:100%;">
           <div>
-            <div class="acao-icone" aria-hidden="true">📝</div>
+            <div class="acao-icone" aria-hidden="true"><span data-icone="inscrever"></span></div>
             <div class="acao-titulo">Fazer minha inscrição</div>
             <div class="acao-desc">Participe dos eventos e escolha o cardápio</div>
           </div>
         </button>
         <button id="btn-editar" type="button" class="acao-card btn" style="text-align:left; width:100%;">
           <div>
-            <div class="acao-icone" aria-hidden="true">✏️</div>
+            <div class="acao-icone" aria-hidden="true"><span data-icone="editar"></span></div>
             <div class="acao-titulo">Editar minha inscrição</div>
             <div class="acao-desc">Altere suas escolhas a qualquer momento</div>
           </div>
         </button>
         <button id="btn-encarte" type="button" class="acao-card btn" style="text-align:left; width:100%;">
           <div>
-            <div class="acao-icone" aria-hidden="true">🧾</div>
+            <div class="acao-icone" aria-hidden="true"><span data-icone="encarte"></span></div>
             <div class="acao-titulo">Enviar encarte de mercado</div>
             <div class="acao-desc">Ajude a comparar preços de supermercado</div>
           </div>
         </button>
         <button id="btn-quem-vai" type="button" class="acao-card btn" style="text-align:left; width:100%;">
           <div>
-            <div class="acao-icone" aria-hidden="true">👥</div>
+            <div class="acao-icone" aria-hidden="true"><span data-icone="quem-vai"></span></div>
             <div class="acao-titulo">Quem vai</div>
             <div class="acao-desc">Veja a lista de todos os confirmados</div>
           </div>
@@ -190,8 +203,8 @@
 
     <!-- SUCESSO -->
     <section id="tela-sucesso" class="screen hidden" aria-labelledby="h-sucesso">
-      <div class="card success-card mt-md">
-        <div class="success-icon" aria-hidden="true" style="font-size:2rem; color:var(--cor-sucesso); margin-bottom:8px;">✓</div>
+      <div class="card success-card moldura mt-md">
+        <div class="success-icon" aria-hidden="true"><span data-icone="taca" data-icone-classe="icone-lg"></span></div>
         <h2 id="h-sucesso">Inscrição salva!</h2>
         <p>Guarde este código para editar depois (de outro celular):</p>
         <div class="codigo-box" id="sucesso-codigo"></div>
@@ -249,8 +262,10 @@
     </section>
   </main>
 
-  <script src="calculos.js?v=2026121403"></script>
-  <script src="comum.js?v=2026121403"></script>
-  <script src="publico.js?v=2026121403"></script>
+  <script src="calculos.js?v=2026121404"></script>
+  <script src="comum.js?v=2026121404"></script>
+  <script src="publico.js?v=2026121404"></script>
+  <script src="icones.js?v=2026121404"></script>
+  <script type="module" src="fogos.js?v=2026121404"></script>
 </body>
 </html>

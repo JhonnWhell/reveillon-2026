@@ -5,7 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Réveillon 2026/2027 — Administração</title>
-  <link rel="stylesheet" href="style.css?v=2026121403" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#0f1f3d" />
+  <script src="tema-inicial.js?v=2026121404"></script>
+  <link rel="stylesheet" href="style.css?v=2026121404" />
+  <link rel="stylesheet" href="admin.css?v=2026121404" />
 </head>
 <body class="admin">
   <div id="global-alert" class="alert hidden" role="alert" aria-live="assertive">
@@ -29,11 +35,16 @@
 
   <div id="layout-admin" class="hidden">
     <header class="topo">
-      <button class="menu-abrir" id="btn-menu" type="button" aria-label="Abrir menu">☰</button>
+      <button class="menu-abrir" id="btn-menu" type="button" aria-label="Abrir menu"><span data-icone="menu"></span></button>
       <div class="topo-titulo">Réveillon 2026/2027 — Admin</div>
       <div class="topo-acoes">
         <span id="quem-sou" class="active-user-badge"></span>
-        <div class="fonte-ctrl" role="group" aria-label="Ajustar tamanho da fonte">
+        <div class="tema-ctrl" role="group" aria-label="Cores da tela">
+        <button type="button" class="tema-btn" data-tema="claro" aria-pressed="false" aria-label="Tema claro" title="Claro"><span data-icone="sol"></span></button>
+        <button type="button" class="tema-btn" data-tema="escuro" aria-pressed="false" aria-label="Tema escuro" title="Escuro"><span data-icone="lua"></span></button>
+        <button type="button" class="tema-btn" data-tema="auto" aria-pressed="true" aria-label="Tema automático (igual ao aparelho)" title="Automático"><span data-icone="auto"></span></button>
+      </div>
+      <div class="fonte-ctrl" role="group" aria-label="Ajustar tamanho da fonte">
           <button type="button" class="fonte-btn" data-fonte="menos" aria-label="Diminuir fonte">A-</button>
           <span class="fonte-valor">A</span>
           <button type="button" class="fonte-btn" data-fonte="mais" aria-label="Aumentar fonte">A+</button>
@@ -48,14 +59,14 @@
     <div class="layout">
       <nav class="lateral" id="menu" aria-label="Menu principal">
         <div class="menu-grupo">
-          <div class="menu-grupo-titulo">🏠 Início</div>
+          <div class="menu-grupo-titulo"><span data-icone="inicio"></span> Início</div>
           <div class="menu-item is-active" data-painel="p-painel">
             <button type="button">Pendências <span id="badge-p-painel" class="menu-badge hidden">0</span></button>
           </div>
         </div>
 
         <div class="menu-grupo">
-          <div class="menu-grupo-titulo">👥 Pessoas</div>
+          <div class="menu-grupo-titulo"><span data-icone="pessoas"></span> Pessoas</div>
           <div class="menu-item" data-painel="p-participantes">
             <button type="button">Participantes</button>
           </div>
@@ -68,14 +79,14 @@
         </div>
 
         <div class="menu-grupo">
-          <div class="menu-grupo-titulo">🍽️ Cardápio</div>
+          <div class="menu-grupo-titulo"><span data-icone="cardapio"></span> Cardápio</div>
           <div class="menu-item" data-painel="p-cardapio">
             <button type="button">Itens e consumo</button>
           </div>
         </div>
 
         <div class="menu-grupo">
-          <div class="menu-grupo-titulo">🧾 Preços</div>
+          <div class="menu-grupo-titulo"><span data-icone="preco"></span> Preços</div>
           <div class="menu-item" data-painel="p-encartes">
             <button type="button">Encartes <span id="badge-p-encartes" class="menu-badge hidden">0</span></button>
           </div>
@@ -94,7 +105,7 @@
         </div>
 
         <div class="menu-grupo">
-          <div class="menu-grupo-titulo">🛒 Compras</div>
+          <div class="menu-grupo-titulo"><span data-icone="compras"></span> Compras</div>
           <div class="menu-item" data-painel="p-rodadas">
             <button type="button">Próxima rodada</button>
           </div>
@@ -107,14 +118,14 @@
         </div>
 
         <div class="menu-grupo">
-          <div class="menu-grupo-titulo">💰 Rateio</div>
+          <div class="menu-grupo-titulo"><span data-icone="rateio"></span> Rateio</div>
           <div class="menu-item" data-painel="p-rateio">
             <button type="button">Rateio</button>
           </div>
         </div>
 
         <div class="menu-grupo">
-          <div class="menu-grupo-titulo">⚙️ Configuração</div>
+          <div class="menu-grupo-titulo"><span data-icone="config"></span> Configuração</div>
           <div class="menu-item" data-painel="p-config">
             <button type="button">Eventos e parâmetros</button>
           </div>
@@ -284,10 +295,11 @@
     <div id="lightbox-corpo"></div>
   </div>
 
-  <script src="calculos.js?v=2026121403"></script>
-  <script src="comum.js?v=2026121403"></script>
-  <script src="admin.js?v=2026121403"></script>
-  <script src="admin-ui.js?v=2026121403"></script>
-  <script src="admin-extra.js?v=2026121403"></script>
+  <script src="calculos.js?v=2026121404"></script>
+  <script src="comum.js?v=2026121404"></script>
+  <script src="admin.js?v=2026121404"></script>
+  <script src="admin-ui.js?v=2026121404"></script>
+  <script src="admin-extra.js?v=2026121404"></script>
+  <script src="icones.js?v=2026121404"></script>
 </body>
 </html>
