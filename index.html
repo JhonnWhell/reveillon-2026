@@ -1,28 +1,22 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="font-normal">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Inscrição e cardápio do Réveillon 2026/2027 (janta de 31/12 e almoço de 01/01)." />
   <title>Réveillon 2026/2027 — Inscrição e cardápio</title>
-  <link rel="stylesheet" href="style.css?v=2026121402" />
+  <link rel="stylesheet" href="style.css?v=2026121403" />
 </head>
 <body>
-  <div class="a11y-bar" role="region" aria-label="Ajuste de tamanho do texto">
-    <div class="container a11y-bar-inner">
-      <span class="a11y-label">Tamanho da letra:</span>
-      <div class="a11y-buttons" role="group" aria-label="Escolher tamanho da letra">
-        <button type="button" class="a11y-btn is-active" data-font="normal" aria-pressed="true">Normal</button>
-        <button type="button" class="a11y-btn" data-font="large" aria-pressed="false">Grande (A+)</button>
-        <button type="button" class="a11y-btn" data-font="xlarge" aria-pressed="false">Muito Grande (A++)</button>
+  <header class="topo" role="banner">
+    <div class="topo-titulo" id="titulo-site">Réveillon 26/27</div>
+    <div class="topo-acoes">
+      <div class="fonte-ctrl" role="group" aria-label="Ajustar tamanho da letra">
+        <button type="button" class="fonte-btn" data-fonte="menos" aria-label="Diminuir letra">A−</button>
+        <span class="fonte-valor" aria-live="polite">100%</span>
+        <button type="button" class="fonte-btn" data-fonte="mais" aria-label="Aumentar letra">A+</button>
+        <button type="button" class="fonte-btn" data-fonte="padrao" aria-label="Letra padrão">↺</button>
       </div>
-    </div>
-  </div>
-
-  <header class="site-header">
-    <div class="container">
-      <h1 class="site-title" id="titulo-site">Réveillon <span class="ano">2026/2027</span></h1>
-      <p class="site-subtitle">Inscrição, escolhas do cardápio e envio de encartes de mercado</p>
     </div>
   </header>
 
@@ -38,37 +32,64 @@
 
     <!-- INÍCIO -->
     <section id="tela-inicio" class="screen" aria-labelledby="h-inicio">
-      <h2 id="h-inicio" class="sr-only">Início</h2>
-      <div id="aviso-publico" class="info-banner hidden" role="note"></div>
+      <div class="hero">
+        <h1 id="h-inicio">Réveillon 2026/2027</h1>
+        <p>Que alegria reunir a família para celebrar a virada do ano com muita união, carinho e comida boa!</p>
+        <div id="aviso-publico" class="info-banner hidden" role="note"></div>
+      </div>
       <div class="card">
         <h2>Os eventos</h2>
         <div id="lista-eventos" class="evento-grid"></div>
         <p id="info-corte" class="helper-text"></p>
       </div>
-      <div class="home-actions">
-        <button id="btn-inscrever" type="button" class="btn btn-primary btn-xl">Fazer minha inscrição</button>
-        <button id="btn-editar" type="button" class="btn btn-secondary btn-xl">Editar minha inscrição</button>
-        <button id="btn-encarte" type="button" class="btn btn-outline btn-xl">Enviar foto de encarte de mercado</button>
-        <button id="btn-quem-vai" type="button" class="btn btn-outline btn-xl">Ver quem já se inscreveu</button>
+      <div class="acoes-grid">
+        <button id="btn-inscrever" type="button" class="acao-card btn" style="text-align:left; width:100%;">
+          <div>
+            <div class="acao-icone" aria-hidden="true">📝</div>
+            <div class="acao-titulo">Fazer minha inscrição</div>
+            <div class="acao-desc">Participe dos eventos e escolha o cardápio</div>
+          </div>
+        </button>
+        <button id="btn-editar" type="button" class="acao-card btn" style="text-align:left; width:100%;">
+          <div>
+            <div class="acao-icone" aria-hidden="true">✏️</div>
+            <div class="acao-titulo">Editar minha inscrição</div>
+            <div class="acao-desc">Altere suas escolhas a qualquer momento</div>
+          </div>
+        </button>
+        <button id="btn-encarte" type="button" class="acao-card btn" style="text-align:left; width:100%;">
+          <div>
+            <div class="acao-icone" aria-hidden="true">🧾</div>
+            <div class="acao-titulo">Enviar encarte de mercado</div>
+            <div class="acao-desc">Ajude a comparar preços de supermercado</div>
+          </div>
+        </button>
+        <button id="btn-quem-vai" type="button" class="acao-card btn" style="text-align:left; width:100%;">
+          <div>
+            <div class="acao-icone" aria-hidden="true">👥</div>
+            <div class="acao-titulo">Quem vai</div>
+            <div class="acao-desc">Veja a lista de todos os confirmados</div>
+          </div>
+        </button>
       </div>
     </section>
 
     <!-- EDITAR: escolher nome e código -->
     <section id="tela-editar" class="screen hidden" aria-labelledby="h-editar">
       <button type="button" class="btn btn-outline btn-back" data-voltar="tela-inicio">← Voltar</button>
-      <div class="card">
+      <div class="card mt-md">
         <h2 id="h-editar">Editar minha inscrição</h2>
         <div class="form-group">
           <label class="field-label" for="editar-nome">Seu nome</label>
           <select id="editar-nome" class="text-input"></select>
         </div>
         <div class="form-group">
-          <label class="field-label" for="editar-codigo">Código de edição (6 letras)</label>
-          <p class="example-note">Ele apareceu na tela quando você se inscreveu. Neste celular ele é lembrado sozinho.</p>
-          <input id="editar-codigo" class="text-input input-short" maxlength="6" autocomplete="off" autocapitalize="characters" />
+          <label class="field-label" for="editar-codigo">Código de 6 letras ou sua senha</label>
+          <p class="example-note">Ele apareceu na tela quando você se inscreveu ou a senha que você criou.</p>
+          <input id="editar-codigo" class="text-input" autocomplete="off" />
         </div>
         <button id="btn-abrir-edicao" type="button" class="btn btn-primary btn-lg btn-full">Abrir minha inscrição</button>
-        <p class="helper-text">Perdeu o código? Fale com o organizador.</p>
+        <p class="helper-text mt-sm">Perdeu o código ou senha? Fale com o organizador.</p>
       </div>
     </section>
 
@@ -84,7 +105,7 @@
       </div>
 
       <!-- Passo 1: dados -->
-      <div class="card passo" data-passo="1">
+      <div class="card passo mt-md" data-passo="1">
         <h2>Seus dados</h2>
         <div class="form-group">
           <label class="field-label" for="f-nome">Nome (como a família te chama)</label>
@@ -107,21 +128,39 @@
       </div>
 
       <!-- Passo 2: eventos -->
-      <div class="card passo hidden" data-passo="2">
+      <div class="card passo mt-md hidden" data-passo="2">
         <h2>Em quais eventos você vai?</h2>
         <p class="helper-text">Pode marcar os dois.</p>
         <div class="evento-grid" id="f-eventos"></div>
       </div>
 
       <!-- Passo 3: cardápio -->
-      <div class="card passo hidden" data-passo="3">
+      <div class="card passo mt-md hidden" data-passo="3">
         <h2>O que você gostaria de comer?</h2>
         <p class="helper-text">Abra cada grupo e marque quantos quiser. Isso ajuda a calcular as compras. Itens marcados como "para todos" já estão garantidos.</p>
         <div id="f-cardapio"></div>
+        
+        <div class="card mt-md" style="background:var(--cor-fundo);">
+          <h3>Não achou o grupo certo? Crie uma categoria</h3>
+          <div class="form-group">
+            <label class="field-label" for="f-nova-cat-nome">Nome da categoria (ex.: Alcoólicos)</label>
+            <input id="f-nova-cat-nome" class="text-input" maxlength="50" placeholder="Ex.: Drinks e Bebidas" />
+          </div>
+          <div class="form-group">
+            <label class="field-label">Adicionar itens nesta categoria</label>
+            <div class="add-outro">
+              <input id="f-nova-cat-input" class="text-input" maxlength="50" placeholder="Ex.: Caipirinha" />
+              <button id="btn-add-nova-cat" type="button" class="btn btn-outline">+ Adicionar</button>
+            </div>
+            <div id="f-nova-cat-chips" class="chips mt-sm"></div>
+          </div>
+          <button id="btn-criar-categoria" type="button" class="btn btn-secondary btn-sm">Criar categoria nova</button>
+          <div id="f-categorias-criadas" class="mt-sm"></div>
+        </div>
       </div>
 
-      <!-- Passo 4: restrições e revisão -->
-      <div class="card passo hidden" data-passo="4">
+      <!-- Passo 4: restrições, senha e revisão -->
+      <div class="card passo mt-md hidden" data-passo="4">
         <h2>Restrições e observações</h2>
         <div class="form-group">
           <label class="field-label" for="f-restricoes">Alergia, intolerância ou algo que não pode comer</label>
@@ -131,11 +170,18 @@
           <label class="field-label" for="f-obs">Outras observações</label>
           <textarea id="f-obs" class="textarea-input" maxlength="500" rows="2"></textarea>
         </div>
+        <div class="form-group">
+          <label class="field-label" for="f-senha">Crie uma senha para editar depois (opcional, mínimo 4 letras ou números)</label>
+          <div style="display:flex; gap:8px;">
+            <input id="f-senha" type="password" class="text-input" autocomplete="new-password" />
+            <button id="btn-toggle-senha" type="button" class="btn btn-outline btn-sm">Ver</button>
+          </div>
+        </div>
         <h3>Confira antes de salvar</h3>
         <div id="f-revisao" class="review-box"></div>
       </div>
 
-      <div class="step-navigation">
+      <div class="step-navigation mt-md">
         <button id="btn-anterior" type="button" class="btn btn-outline btn-lg">← Voltar</button>
         <button id="btn-proximo" type="button" class="btn btn-primary btn-lg">Continuar →</button>
         <button id="btn-salvar" type="button" class="btn btn-success btn-lg hidden">Salvar inscrição</button>
@@ -144,12 +190,24 @@
 
     <!-- SUCESSO -->
     <section id="tela-sucesso" class="screen hidden" aria-labelledby="h-sucesso">
-      <div class="card success-card">
-        <div class="success-icon" aria-hidden="true">✓</div>
+      <div class="card success-card mt-md">
+        <div class="success-icon" aria-hidden="true" style="font-size:2rem; color:var(--cor-sucesso); margin-bottom:8px;">✓</div>
         <h2 id="h-sucesso">Inscrição salva!</h2>
         <p>Guarde este código para editar depois (de outro celular):</p>
         <div class="codigo-box" id="sucesso-codigo"></div>
-        <div class="home-actions">
+        
+        <p id="sucesso-senha-ok" class="hidden"><strong>Sua senha foi salva.</strong> Para editar depois, use seu nome e a senha (o código acima também vale).</p>
+        <div id="bloco-senha" class="card mt-md" style="background:var(--cor-branco);">
+          <h3>Quer trocar o código por uma senha sua?</h3>
+          <div class="form-group">
+            <label class="field-label" for="sucesso-senha">Digite sua nova senha</label>
+            <input id="sucesso-senha" type="password" class="text-input" placeholder="Mínimo 4 caracteres" />
+          </div>
+          <button id="btn-definir-senha" type="button" class="btn btn-primary btn-sm">Definir senha</button>
+          <p id="sucesso-senha-msg" class="helper-text mt-sm" aria-live="polite"></p>
+        </div>
+
+        <div class="home-actions mt-md" style="display:flex; flex-direction:column; gap:12px;">
           <button id="btn-outra-pessoa" type="button" class="btn btn-primary btn-lg">Inscrever outra pessoa da família</button>
           <button type="button" class="btn btn-outline btn-lg" data-voltar="tela-inicio">Voltar ao início</button>
         </div>
@@ -159,13 +217,13 @@
     <!-- ENCARTE -->
     <section id="tela-encarte" class="screen hidden" aria-labelledby="h-encarte">
       <button type="button" class="btn btn-outline btn-back" data-voltar="tela-inicio">← Voltar</button>
-      <div class="card">
+      <div class="card mt-md">
         <h2 id="h-encarte">Enviar encarte ou panfleto de mercado</h2>
         <p class="helper-text">Tire uma foto bem de frente (ou envie o PDF). O computador lê os preços sozinho e o organizador confere antes de usar.</p>
         <div class="form-group">
           <label class="field-label" for="enc-arquivo">Foto ou PDF</label>
           <input id="enc-arquivo" type="file" accept="image/*,application/pdf" multiple class="text-input" />
-          <div id="enc-previa"></div>
+          <div id="enc-previa" class="mt-sm"></div>
         </div>
         <div class="form-group">
           <label class="field-label" for="enc-mercado">Nome do mercado (se souber)</label>
@@ -176,14 +234,14 @@
           <input id="enc-quem" class="text-input" maxlength="60" />
         </div>
         <button id="btn-enviar-encarte" type="button" class="btn btn-success btn-lg btn-full">Enviar</button>
-        <p id="enc-resultado" class="helper-text" aria-live="polite"></p>
+        <p id="enc-resultado" class="helper-text mt-sm" aria-live="polite"></p>
       </div>
     </section>
 
     <!-- QUEM VAI -->
     <section id="tela-quem" class="screen hidden" aria-labelledby="h-quem">
       <button type="button" class="btn btn-outline btn-back" data-voltar="tela-inicio">← Voltar</button>
-      <div class="card">
+      <div class="card mt-md">
         <h2 id="h-quem">Quem já se inscreveu</h2>
         <div id="quem-resumo" class="helper-text"></div>
         <div class="table-wrapper"><table class="public-table" id="quem-tabela"></table></div>
@@ -191,8 +249,8 @@
     </section>
   </main>
 
-  <script src="calculos.js?v=2026121402"></script>
-  <script src="comum.js?v=2026121402"></script>
-  <script src="publico.js?v=2026121402"></script>
+  <script src="calculos.js?v=2026121403"></script>
+  <script src="comum.js?v=2026121403"></script>
+  <script src="publico.js?v=2026121403"></script>
 </body>
 </html>

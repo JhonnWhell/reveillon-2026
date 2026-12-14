@@ -1,13 +1,10 @@
 /**
  * comum.js — utilidades compartilhadas por index.html e admin.html
- * (fetch com timeout, leitura do JSON do Apps Script, letra ajustável, avisos).
- * Herdado do Amigo Secreto v3.
  */
 
-// URL do App da Web do Apps Script (terminada em /exec). Troque depois de implantar.
 const API_URL = "https://script.google.com/macros/s/AKfycbzsEh1jFKPwQPoHGxihbvek1IV_Oi6nb4C1YFI1qHXobSGdR8NSngz8YucK_SJ7bKzC/exec";
 const TEMPO_LIMITE_MS = 45000;
-const CHAVE_FONTE = "reveillon_fonte";
+const CHAVE_FONTE_PX = "reveillon_fonte_px";
 
 function el(tag, classe, texto) {
   const e = document.createElement(tag);
@@ -18,40 +15,67 @@ function el(tag, classe, texto) {
 
 function $(id) { return document.getElementById(id); }
 
-function aplicarFonte(escala) {
-  const ok = ["normal", "large", "xlarge"].indexOf(escala) !== -1 ? escala : "normal";
-  document.documentElement.classList.remove("font-normal", "font-large", "font-xlarge");
-  document.documentElement.classList.add("font-" + ok);
-  document.querySelectorAll(".a11y-btn").forEach(function (b) {
-    const ativo = b.dataset.font === ok;
-    b.classList.toggle("is-active", ativo);
-    b.setAttribute("aria-pressed", ativo ? "true" : "false");
+function aplicarFontePx(px) {
+  const valor = Math.max(14, Math.min(30, Number(px) || 18));
+  document.documentElement.style.setProperty("--fonte-base", valor + "px");
+  const pct = Math.round((valor / 18) * 100) + "%";
+  document.querySelectorAll(".fonte-valor").forEach(function (elVal) {
+    elVal.textContent = pct;
   });
-  try { localStorage.setItem(CHAVE_FONTE, ok); } catch (_) {}
+  try { localStorage.setItem(CHAVE_FONTE_PX, String(valor)); } catch (_) {}
 }
 
 function iniciarFonte() {
-  let salvo = "normal";
-  try { salvo = localStorage.getItem(CHAVE_FONTE) || "normal"; } catch (_) {}
-  aplicarFonte(salvo);
-  document.querySelectorAll(".a11y-btn").forEach(function (b) {
-    b.addEventListener("click", function () { aplicarFonte(b.dataset.font); });
+  let salvo = 18;
+  try {
+    const s = localStorage.getItem(CHAVE_FONTE_PX);
+    if (s) salvo = Number(s);
+  } catch (_) {}
+  aplicarFontePx(salvo);
+
+  document.querySelectorAll(".fonte-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      let atual = 18;
+      try {
+        const s = localStorage.getItem(CHAVE_FONTE_PX);
+        if (s) atual = Number(s);
+      } catch (_) {}
+      const acao = b.dataset.fonte;
+      if (acao === "mais") atual += 2;
+      else if (acao === "menos") atual -= 2;
+      else if (acao === "padrao") atual = 18;
+      aplicarFontePx(atual);
+    });
   });
 }
 
 let acaoRepetir = null;
 function aviso(msg, tipo, repetir) {
   const box = $("global-alert");
+  if (!box) return;
   $("global-alert-text").textContent = msg;
   box.className = "alert alert-" + (tipo || "error");
   box.classList.remove("hidden");
   acaoRepetir = repetir || null;
-  $("btn-retry-load").classList.toggle("hidden", typeof repetir !== "function");
+  const btnRetry = $("btn-retry-load");
+  if (btnRetry) btnRetry.classList.toggle("hidden", typeof repetir !== "function");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-function esconderAviso() { $("global-alert").classList.add("hidden"); acaoRepetir = null; }
-function carregando(txt) { $("global-loading-text").textContent = txt || "Carregando..."; $("global-loading").classList.remove("hidden"); }
-function pronto() { $("global-loading").classList.add("hidden"); }
+function esconderAviso() {
+  const box = $("global-alert");
+  if (box) box.classList.add("hidden");
+  acaoRepetir = null;
+}
+function carregando(txt) {
+  const l = $("global-loading");
+  if (!l) return;
+  $("global-loading-text").textContent = txt || "Carregando...";
+  l.classList.remove("hidden");
+}
+function pronto() {
+  const l = $("global-loading");
+  if (l) l.classList.add("hidden");
+}
 
 function urlConfigurada() {
   if (!API_URL || API_URL.indexOf("COLE_AQUI") !== -1 || !/\/exec$/.test(API_URL)) {
@@ -94,7 +118,6 @@ async function apiGet(params) {
   return j;
 }
 
-// text/plain evita o preflight CORS (OPTIONS), que o Apps Script não atende
 async function apiPost(corpo) {
   const erro = urlConfigurada();
   if (erro) throw new Error(erro);

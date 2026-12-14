@@ -1,7 +1,5 @@
 /**
  * publico.js — formulário público do Réveillon 2026/2027
- * Telas: início, editar (nome + código), formulário em 4 passos, sucesso, encarte, quem vai.
- * O navegador guarda o código de edição de cada inscrição feita nele (localStorage).
  */
 const CHAVE_CODIGOS = "reveillon_codigos";
 const CHAVE_RASCUNHO = "reveillon_rascunho";
@@ -13,14 +11,16 @@ const TIPOS = [
 ];
 
 const st = {
-  dados: null,          // resposta de ?acao=publico
+  dados: null,
   passo: 1,
-  editando: null,       // {id, codigo} quando é edição
-  f: novoFormulario()
+  editando: null,
+  f: novoFormulario(),
+  ultimoResultado: null,
+  tempCategoriasNovas: []
 };
 
 function novoFormulario(grupo) {
-  return { nome: "", tipo: "adulto", grupo_sugerido: grupo || "", telefone: "", eventos: [], itens: [], outros: {}, restricoes: "", observacoes: "" };
+  return { nome: "", tipo: "adulto", grupo_sugerido: grupo || "", telefone: "", eventos: [], itens: [], outros: {}, restricoes: "", observacoes: "", senha: "" };
 }
 
 function codigosSalvos() {
@@ -31,7 +31,7 @@ function guardarCodigo(id, codigo) {
   try { localStorage.setItem(CHAVE_CODIGOS, JSON.stringify(c)); } catch (_) {}
 }
 function salvarRascunho() {
-  try { sessionStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ f: st.f, passo: st.passo, editando: st.editando })); } catch (_) {}
+  try { sessionStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ f: st.f, passo: st.passo, editando: st.editando, tempCats: st.tempCategoriasNovas })); } catch (_) {}
 }
 
 /* ---------------- navegação ---------------- */
@@ -80,9 +80,16 @@ function montarInicio() {
   $("info-corte").textContent = cfg.proximo_corte
     ? "Próximo fechamento de lista e compras: " + Calc.dataBR(cfg.proximo_corte) + ". Quem entrar depois entra numa rodada nova de compras."
     : "";
-  $("btn-inscrever").disabled = !cfg.inscricoes_abertas;
-  if (!cfg.inscricoes_abertas) $("btn-inscrever").textContent = "Inscrições fechadas";
-  $("btn-encarte").classList.toggle("hidden", !cfg.encartes_abertos);
+  const btnInscrever = $("btn-inscrever");
+  if (btnInscrever) {
+    btnInscrever.disabled = !cfg.inscricoes_abertas;
+    if (!cfg.inscricoes_abertas) {
+      const tit = btnInscrever.querySelector(".acao-titulo");
+      if (tit) tit.textContent = "Inscrições fechadas";
+    }
+  }
+  const btnEncarte = $("btn-encarte");
+  if (btnEncarte) btnEncarte.classList.toggle("hidden", !cfg.encartes_abertos);
   const dl = $("lista-grupos"); dl.innerHTML = "";
   (st.dados.grupos || []).forEach(function (g) { const o = el("option"); o.value = g.nome; dl.appendChild(o); });
 }
@@ -90,6 +97,7 @@ function montarInicio() {
 /* ---------------- formulário ---------------- */
 function abrirFormulario(f, editando) {
   st.f = f; st.editando = editando || null; st.passo = 1;
+  st.tempCategoriasNovas = [];
   $("form-quem").textContent = editando ? "Editando: " + f.nome : "Nova inscrição";
   preencherCampos();
   mostrarPasso();
@@ -102,6 +110,7 @@ function preencherCampos() {
   $("f-telefone").value = st.f.telefone || "";
   $("f-restricoes").value = st.f.restricoes || "";
   $("f-obs").value = st.f.observacoes || "";
+  $("f-senha").value = st.f.senha || "";
   const tipo = $("f-tipo"); tipo.innerHTML = "";
   TIPOS.forEach(function (t) { tipo.appendChild(cartaoEscolha("radio", "tipo", t.id, t.nome, st.f.tipo === t.id, function () { st.f.tipo = t.id; salvarRascunho(); })); });
   const evs = $("f-eventos"); evs.innerHTML = "";
@@ -131,11 +140,13 @@ function alternar(arr, v, incluir) {
 function montarCardapio() {
   const box = $("f-cardapio"); box.innerHTML = "";
   const escolhidos = st.f.eventos;
-  // folhas que valem em pelo menos um evento escolhido
   const linhas = st.dados.cardapio.filter(function (r) {
     return escolhidos.some(function (ev) { return Calc.valeNoEvento(r, ev); });
   });
+
+  const categoriasCardapioOficiais = [];
   Calc.arvore(linhas).forEach(function (cat) {
+    categoriasCardapioOficiais.push(cat.nome);
     const det = el("details", "categoria");
     const sum = el("summary");
     sum.appendChild(el("span", "", cat.nome));
@@ -144,10 +155,14 @@ function montarCardapio() {
     det.appendChild(sum);
     const corpo = el("div", "categoria-corpo");
     const todasFolhas = cat.itens.concat.apply(cat.itens, cat.subs.map(function (s) { return s.itens; }));
+    
     function atualizarContador() {
       const n = todasFolhas.filter(function (f) { return !Calc.sim(f.todos) && st.f.itens.indexOf(f.id) !== -1; }).length;
-      cont.textContent = n ? n + " marcado(s)" : "";
+      const qtdOutros = (st.f.outros[cat.nome] || "").split(";").filter(Boolean).length;
+      const totalCat = n + qtdOutros;
+      cont.textContent = totalCat ? totalCat + " marcado(s)" : "";
     }
+
     const garantidos = todasFolhas.filter(function (f) { return Calc.sim(f.todos); });
     if (garantidos.length) {
       const p = el("p", "helper-text");
@@ -155,6 +170,7 @@ function montarCardapio() {
       garantidos.forEach(function (g) { p.appendChild(el("span", "tag-todos", rotuloItem(g))); });
       corpo.appendChild(p);
     }
+
     function grade(itens) {
       const g = el("div", "options-grid");
       itens.filter(function (f) { return !Calc.sim(f.todos); }).forEach(function (f) {
@@ -170,17 +186,220 @@ function montarCardapio() {
       corpo.appendChild(el("h3", "sub-titulo", s.nome));
       corpo.appendChild(grade(s.itens));
     });
-    const lab = el("label", "field-label mt-sm", "Outro em " + cat.nome + " (opcional)");
-    const inp = el("input", "text-input"); inp.maxLength = 200; inp.value = st.f.outros[cat.nome] || "";
-    inp.addEventListener("input", function () { st.f.outros[cat.nome] = inp.value; salvarRascunho(); });
-    lab.appendChild(inp);
-    corpo.appendChild(lab);
+
+    // Seção add-outro por categoria
+    const secOutros = el("div", "mt-sm");
+    secOutros.appendChild(el("label", "field-label", "Outro em " + cat.nome + " (opcional)"));
+    
+    const addRow = el("div", "add-outro");
+    const inpOutro = el("input", "text-input"); inpOutro.maxLength = 200; inpOutro.placeholder = "Ex.: melão";
+    const btnAdd = el("button", "btn btn-outline", "+ Adicionar"); btnAdd.type = "button";
+    
+    const chipsDiv = el("div", "chips mt-sm");
+    
+    function renderizarChips() {
+      chipsDiv.innerHTML = "";
+      const listaStr = st.f.outros[cat.nome] || "";
+      const itensArr = listaStr ? listaStr.split("; ").filter(Boolean) : [];
+      itensArr.forEach(function (itemTexto) {
+        const chip = el("span", "chip", itemTexto);
+        const btnX = el("button", "chip-x", "×"); btnX.type = "button";
+        btnX.setAttribute("aria-label", "Remover " + itemTexto);
+        btnX.addEventListener("click", function () {
+          const arr = (st.f.outros[cat.nome] || "").split("; ").filter(Boolean);
+          const idx = arr.findIndex(function (x) { return Calc.norm(x) === Calc.norm(itemTexto); });
+          if (idx !== -1) arr.splice(idx, 1);
+          st.f.outros[cat.nome] = arr.join("; ");
+          renderizarChips();
+          atualizarContador();
+          salvarRascunho();
+        });
+        chip.appendChild(btnX);
+        chipsDiv.appendChild(chip);
+      });
+    }
+
+    function adicionarItemOutro() {
+      const val = inpOutro.value.trim().replace(/\s+/g, " ");
+      if (!val) return;
+      const arr = (st.f.outros[cat.nome] || "").split("; ").filter(Boolean);
+      const jaExiste = arr.some(function (x) { return Calc.norm(x) === Calc.norm(val); });
+      if (!jaExiste) {
+        arr.push(val);
+        st.f.outros[cat.nome] = arr.join("; ");
+        renderizarChips();
+        atualizarContador();
+        salvarRascunho();
+      }
+      inpOutro.value = "";
+    }
+
+    btnAdd.addEventListener("click", adicionarItemOutro);
+    inpOutro.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); adicionarItemOutro(); }
+    });
+
+    addRow.appendChild(inpOutro);
+    addRow.appendChild(btnAdd);
+    secOutros.appendChild(addRow);
+    secOutros.appendChild(chipsDiv);
+    secOutros.appendChild(el("p", "helper-text mt-sm", "Se não achar na lista, adicione. O organizador junta nomes parecidos automaticamente."));
+    
+    corpo.appendChild(secOutros);
     det.appendChild(corpo);
+    renderizarChips();
     atualizarContador();
     box.appendChild(det);
   });
-  if (!box.children.length) box.appendChild(el("p", "helper-text", "O cardápio ainda não foi montado pelo organizador."));
+
+  // Tratar chaves de outros que são categorias novas criadas pelo usuário
+  const chavesOutros = Object.keys(st.f.outros || {});
+  chavesOutros.forEach(function (k) {
+    const eOficial = categoriasCardapioOficiais.some(function (catNome) { return Calc.norm(catNome) === Calc.norm(k); });
+    if (!eOficial && st.f.outros[k]) {
+      if (!st.tempCategoriasNovas.some(function (c) { return Calc.norm(c.nome) === Calc.norm(k); })) {
+        st.tempCategoriasNovas.push({ nome: k, itens: st.f.outros[k] });
+      }
+    }
+  });
+
+  renderizarCategoriasCriadas();
+
+  if (!box.children.length && !st.tempCategoriasNovas.length) {
+    box.appendChild(el("p", "helper-text", "O cardápio ainda não foi montado pelo organizador."));
+  }
 }
+
+function renderizarCategoriasCriadas() {
+  const container = $("f-categorias-criadas");
+  if (!container) return;
+  container.innerHTML = "";
+  st.tempCategoriasNovas.forEach(function (cat) {
+    const cardCat = el("div", "sub-card mt-sm");
+    const header = el("div", "", "Categoria: " + cat.nome);
+    header.style.fontWeight = "600";
+    cardCat.appendChild(header);
+
+    const chipsDiv = el("div", "chips mt-sm");
+    const itensArr = (cat.itens || "").split("; ").filter(Boolean);
+    itensArr.forEach(function (itemTexto) {
+      const chip = el("span", "chip", itemTexto);
+      const btnX = el("button", "chip-x", "×"); btnX.type = "button";
+      btnX.setAttribute("aria-label", "Remover " + itemTexto);
+      btnX.addEventListener("click", function () {
+        const arr = (cat.itens || "").split("; ").filter(Boolean);
+        const idx = arr.findIndex(function (x) { return Calc.norm(x) === Calc.norm(itemTexto); });
+        if (idx !== -1) arr.splice(idx, 1);
+        cat.itens = arr.join("; ");
+        st.f.outros[cat.nome] = cat.itens;
+        if (!cat.itens) {
+          st.tempCategoriasNovas = st.tempCategoriasNovas.filter(function (c) { return Calc.norm(c.nome) !== Calc.norm(cat.nome); });
+          delete st.f.outros[cat.nome];
+        }
+        renderizarCategoriasCriadas();
+        salvarRascunho();
+      });
+      chip.appendChild(btnX);
+      chipsDiv.appendChild(chip);
+    });
+    cardCat.appendChild(chipsDiv);
+    container.appendChild(cardCat);
+  });
+}
+
+// Configurar interações da seção de nova categoria no passo 3
+document.addEventListener("DOMContentLoaded", function () {
+  const btnCriarCat = $("btn-criar-categoria");
+  const btnAddCatItem = $("btn-add-nova-cat");
+  const inputCatNome = $("f-nova-cat-nome");
+  const inputCatItem = $("f-nova-cat-input");
+  const chipsCatDiv = $("f-nova-cat-chips");
+
+  let itensTempNovaCat = [];
+
+  function renderChipsTemp() {
+    if (!chipsCatDiv) return;
+    chipsCatDiv.innerHTML = "";
+    itensTempNovaCat.forEach(function (txt) {
+      const chip = el("span", "chip", txt);
+      const btnX = el("button", "chip-x", "×"); btnX.type = "button";
+      btnX.setAttribute("aria-label", "Remover " + txt);
+      btnX.addEventListener("click", function () {
+        itensTempNovaCat = itensTempNovaCat.filter(function (x) { return Calc.norm(x) !== Calc.norm(txt); });
+        renderChipsTemp();
+      });
+      chip.appendChild(btnX);
+      chipsCatDiv.appendChild(chip);
+    });
+  }
+
+  function addItemTemp() {
+    if (!inputCatItem) return;
+    const val = inputCatItem.value.trim().replace(/\s+/g, " ");
+    if (!val) return;
+    if (!itensTempNovaCat.some(function (x) { return Calc.norm(x) === Calc.norm(val); })) {
+      itensTempNovaCat.push(val);
+      renderChipsTemp();
+    }
+    inputCatItem.value = "";
+  }
+
+  if (btnAddCatItem) {
+    btnAddCatItem.addEventListener("click", addItemTemp);
+  }
+  if (inputCatItem) {
+    inputCatItem.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); addItemTemp(); }
+    });
+  }
+
+  // ao avançar de passo, o que ficou digitado e não confirmado entra sozinho
+  window.confirmarCategoriaPendente = function () {
+    if (!inputCatNome || !inputCatNome.value.trim()) return;
+    if (inputCatItem && inputCatItem.value.trim()) addItemTemp();
+    if (itensTempNovaCat.length && btnCriarCat) btnCriarCat.click();
+  };
+
+  if (btnCriarCat) {
+    btnCriarCat.addEventListener("click", function () {
+      if (!inputCatNome) return;
+      const nomeCat = inputCatNome.value.trim().replace(/\s+/g, " ");
+      if (!nomeCat) return aviso("Digite o nome da categoria nova.", "error");
+      if (!itensTempNovaCat.length) return aviso("Adicione pelo menos um item na categoria nova.", "error");
+
+      // Verificar se já existe categoria com esse nome (norm)
+      let catExistente = st.tempCategoriasNovas.find(function (c) { return Calc.norm(c.nome) === Calc.norm(nomeCat); });
+      if (catExistente) {
+        const arr = catExistente.itens.split("; ").filter(Boolean);
+        itensTempNovaCat.forEach(function (it) {
+          if (!arr.some(function (x) { return Calc.norm(x) === Calc.norm(it); })) arr.push(it);
+        });
+        catExistente.itens = arr.join("; ");
+        st.f.outros[catExistente.nome] = catExistente.itens;
+      } else {
+        const novaStr = itensTempNovaCat.join("; ");
+        st.tempCategoriasNovas.push({ nome: nomeCat, itens: novaStr });
+        st.f.outros[nomeCat] = novaStr;
+      }
+
+      inputCatNome.value = "";
+      itensTempNovaCat = [];
+      renderChipsTemp();
+      renderizarCategoriasCriadas();
+      salvarRascunho();
+    });
+  }
+
+  const btnToggleSenha = $("btn-toggle-senha");
+  const inputSenha = $("f-senha");
+  if (btnToggleSenha && inputSenha) {
+    btnToggleSenha.addEventListener("click", function () {
+      const tipoAtual = inputSenha.type;
+      inputSenha.type = tipoAtual === "password" ? "text" : "password";
+      btnToggleSenha.textContent = tipoAtual === "password" ? "Ocultar" : "Ver";
+    });
+  }
+});
 
 function rotuloItem(f) {
   let t = f.item + (f.variedade ? " — " + f.variedade : "");
@@ -192,11 +411,19 @@ function rotuloItem(f) {
 }
 
 function lerCampos() {
+  // itens digitados sem apertar "+ Adicionar" não se perdem
+  document.querySelectorAll(".add-outro").forEach(function (box) {
+    const i = box.querySelector("input"), b = box.querySelector("button");
+    if (i && b && i.value.trim() && box.offsetParent !== null) b.click();
+  });
+  if (typeof window.confirmarCategoriaPendente === "function") window.confirmarCategoriaPendente();
   st.f.nome = $("f-nome").value.trim().replace(/\s+/g, " ");
   st.f.grupo_sugerido = $("f-grupo").value.trim();
   st.f.telefone = $("f-telefone").value.trim();
   st.f.restricoes = $("f-restricoes").value.trim();
   st.f.observacoes = $("f-obs").value.trim();
+  const s = $("f-senha");
+  if (s) st.f.senha = s.value.trim();
 }
 
 function validarPasso() {
@@ -209,6 +436,9 @@ function validarPasso() {
     }
   }
   if (st.passo === 2 && !st.f.eventos.length) return "Marque pelo menos um evento.";
+  if (st.passo === 4 && st.f.senha && st.f.senha.length < 4) {
+    return "A senha deve ter no mínimo 4 letras ou números.";
+  }
   return "";
 }
 
@@ -247,15 +477,38 @@ function montarRevisao() {
 
 async function salvar() {
   lerCampos();
+  const erroVal = validarPasso();
+  if (erroVal) return aviso(erroVal, "error");
+
   const btn = $("btn-salvar"); btn.disabled = true;
   carregando("Salvando na planilha...");
   try {
-    const corpo = { acao: "inscrever", dados: st.f };
+    const dados = Object.assign({}, st.f); delete dados.senha;  // a senha vai em chamada própria, nunca junto dos dados
+    const corpo = { acao: "inscrever", dados: dados };
     if (st.editando) { corpo.id = st.editando.id; corpo.codigo = st.editando.codigo; }
     const r = await apiPost(corpo);
     guardarCodigo(r.id, r.codigo);
     try { sessionStorage.removeItem(CHAVE_RASCUNHO); } catch (_) {}
+    
+    st.tempResultadoInscricao = { id: r.id, codigo: r.codigo };
     $("sucesso-codigo").textContent = r.codigo;
+    
+    const inputSucessoSenha = $("sucesso-senha");
+    if (inputSucessoSenha) inputSucessoSenha.value = "";
+    const msgSucessoSenha = $("sucesso-senha-msg");
+    if (msgSucessoSenha) msgSucessoSenha.textContent = "";
+    let senhaOk = false;
+    if (st.f.senha) {
+      try {
+        await apiPost({ acao: "definir_senha_inscricao", id: r.id, codigo: r.codigo, senha_nova: st.f.senha });
+        senhaOk = true;
+      } catch (e) { aviso("A inscrição foi salva, mas a senha não: " + e.message + " Use o código abaixo.", "error"); }
+    }
+    const blocoSenha = $("bloco-senha");
+    if (blocoSenha) blocoSenha.classList.toggle("hidden", senhaOk);
+    const avisoSenha = $("sucesso-senha-ok");
+    if (avisoSenha) { avisoSenha.classList.toggle("hidden", !senhaOk); }
+
     st.ultimoGrupo = st.f.grupo_sugerido;
     st.dados = await apiGet({ acao: "publico" }).catch(function () { return st.dados; });
     montarInicio();
@@ -264,6 +517,44 @@ async function salvar() {
     aviso(e.message, "error");
   } finally { pronto(); btn.disabled = false; }
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+  const btnDefinirSenha = $("btn-definir-senha");
+  if (btnDefinirSenha) {
+    btnDefinirSenha.addEventListener("click", async function () {
+      const senhaInput = $("sucesso-senha");
+      const msgEl = $("sucesso-senha-msg");
+      if (!senhaInput || !msgEl) return;
+      const senhaNova = senhaInput.value.trim();
+      if (senhaNova.length < 4) {
+        msgEl.textContent = "A senha deve ter pelo menos 4 caracteres.";
+        msgEl.style.color = "var(--cor-erro)";
+        return;
+      }
+      if (!st.tempResultadoInscricao) {
+        msgEl.textContent = "Erro: inscrição não encontrada na sessão.";
+        msgEl.style.color = "var(--cor-erro)";
+        return;
+      }
+      carregando("Salvando senha...");
+      try {
+        await apiPost({
+          acao: "definir_senha_inscricao",
+          id: st.tempResultadoInscricao.id,
+          codigo: st.tempResultadoInscricao.codigo,
+          senha_nova: senhaNova
+        });
+        msgEl.textContent = "Senha definida com sucesso!";
+        msgEl.style.color = "var(--cor-sucesso)";
+      } catch (err) {
+        msgEl.textContent = "Erro: " + err.message;
+        msgEl.style.color = "var(--cor-erro)";
+      } finally {
+        pronto();
+      }
+    });
+  }
+});
 
 /* ---------------- edição ---------------- */
 function montarEditar() {
@@ -278,8 +569,8 @@ function montarEditar() {
 }
 
 async function abrirEdicao() {
-  const id = $("editar-nome").value, codigo = $("editar-codigo").value.trim().toUpperCase();
-  if (!id || codigo.length < 6) return aviso("Escolha o nome e digite o código de 6 letras.", "error");
+  const id = $("editar-nome").value, codigo = $("editar-codigo").value.trim();
+  if (!id || !codigo) return aviso("Escolha o nome e digite o código ou senha.", "error");
   carregando("Abrindo inscrição...");
   try {
     const r = await apiPost({ acao: "minha_inscricao", id: id, codigo: codigo });
@@ -299,7 +590,6 @@ function lerArquivo(arq) {
   });
 }
 
-/** Reduz fotos grandes (lado maior 2200 px, JPEG 85%) para caber e enviar rápido. */
 async function prepararArquivo(arq) {
   const url = await lerArquivo(arq);
   if (arq.type === "application/pdf") return { mime: arq.type, base64: url.split(",")[1], nome: arq.name };
@@ -380,10 +670,14 @@ document.addEventListener("DOMContentLoaded", async function () {
   });
   history.replaceState({ tela: "tela-inicio" }, "", location.pathname);
   if (await carregar()) {
-    // volta ao rascunho se a página recarregou no meio do formulário
     try {
       const r = JSON.parse(sessionStorage.getItem(CHAVE_RASCUNHO) || "null");
-      if (r && r.f && (r.f.nome || r.f.itens.length)) { abrirFormulario(r.f, r.editando); st.passo = r.passo || 1; mostrarPasso(); }
+      if (r && r.f && (r.f.nome || r.f.itens.length)) {
+        abrirFormulario(r.f, r.editando);
+        st.passo = r.passo || 1;
+        if (r.tempCats) st.tempCategoriasNovas = r.tempCats;
+        mostrarPasso();
+      }
     } catch (_) {}
   }
 });

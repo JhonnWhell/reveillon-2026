@@ -5,139 +5,289 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Réveillon 2026/2027 — Administração</title>
-  <link rel="stylesheet" href="style.css?v=2026121402" />
+  <link rel="stylesheet" href="style.css?v=2026121403" />
 </head>
 <body class="admin">
-  <div class="a11y-bar" role="region" aria-label="Ajuste de tamanho do texto">
-    <div class="container a11y-bar-inner">
-      <span class="a11y-label">Letra:</span>
-      <div class="a11y-buttons" role="group">
-        <button type="button" class="a11y-btn is-active" data-font="normal" aria-pressed="true">Normal</button>
-        <button type="button" class="a11y-btn" data-font="large" aria-pressed="false">A+</button>
-        <button type="button" class="a11y-btn" data-font="xlarge" aria-pressed="false">A++</button>
-      </div>
-    </div>
+  <div id="global-alert" class="alert hidden" role="alert" aria-live="assertive">
+    <p id="global-alert-text" class="alert-text"></p>
+    <button id="btn-retry-load" type="button" class="btn btn-outline btn-sm hidden">Tentar novamente</button>
   </div>
-  <header class="site-header">
-    <div class="container">
-      <h1 class="site-title">Réveillon <span class="ano">2026/2027</span> — Administração</h1>
-      <p class="site-subtitle">Cardápio, preços, rodadas de compras e rateio</p>
-    </div>
-  </header>
+  <div id="global-loading" class="loading-box hidden" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="global-loading-text" class="loading-text">Carregando...</p>
+  </div>
 
-  <main class="container main-content" style="max-width:1400px">
-    <div id="global-alert" class="alert hidden" role="alert" aria-live="assertive">
-      <p id="global-alert-text" class="alert-text"></p>
-      <button id="btn-retry-load" type="button" class="btn btn-outline btn-sm hidden">Tentar novamente</button>
-    </div>
-    <div id="global-loading" class="loading-box hidden" role="status" aria-live="polite">
-      <div class="spinner" aria-hidden="true"></div>
-      <p id="global-loading-text" class="loading-text">Carregando...</p>
-    </div>
-
-    <section id="tela-login" class="card" style="max-width:520px;margin:auto">
-      <h2>Entrar</h2>
-      <p class="helper-text">Use a chave de administração (ADMIN_KEY das propriedades do Apps Script). Ela fica só nesta aba do navegador.</p>
+  <section id="tela-login" class="card" style="max-width:520px;margin:10vh auto;padding:var(--e4)">
+    <h2>Entrar</h2>
+    <p class="helper-text">Digite sua senha de administrador (ou a chave mestra).</p>
+    <div class="form-group">
+      <label class="field-label" for="chave">Chave de administração</label>
       <input id="chave" type="password" class="text-input" autocomplete="current-password" />
-      <button id="btn-entrar" type="button" class="btn btn-primary btn-lg btn-full mt-sm">Entrar</button>
-    </section>
+    </div>
+    <button id="btn-entrar" type="button" class="btn btn-primary btn-lg btn-full mt-sm">Entrar</button>
+  </section>
 
-    <section id="tela-admin" class="hidden">
-      <nav class="abas" id="abas" aria-label="Seções">
-        <button class="aba-btn is-active" data-aba="painel">Painel</button>
-        <button class="aba-btn" data-aba="pessoas">Participantes e grupos</button>
-        <button class="aba-btn" data-aba="cardapio">Cardápio e consumo</button>
-        <button class="aba-btn" data-aba="ofertas">Encartes e ofertas</button>
-        <button class="aba-btn" data-aba="precos">Produtos e preços</button>
-        <button class="aba-btn" data-aba="rodadas">Compras e rodadas</button>
-        <button class="aba-btn" data-aba="rateio">Rateio</button>
-        <button class="aba-btn" data-aba="config">Configuração</button>
-        <button class="aba-btn" data-aba="exportar">Exportar e histórico</button>
-        <button class="aba-btn" id="btn-recarregar" type="button">↻ Recarregar</button>
+  <div id="layout-admin" class="hidden">
+    <header class="topo">
+      <button class="menu-abrir" id="btn-menu" type="button" aria-label="Abrir menu">☰</button>
+      <div class="topo-titulo">Réveillon 2026/2027 — Admin</div>
+      <div class="topo-acoes">
+        <span id="quem-sou" class="active-user-badge"></span>
+        <div class="fonte-ctrl" role="group" aria-label="Ajustar tamanho da fonte">
+          <button type="button" class="fonte-btn" data-fonte="menos" aria-label="Diminuir fonte">A-</button>
+          <span class="fonte-valor">A</span>
+          <button type="button" class="fonte-btn" data-fonte="mais" aria-label="Aumentar fonte">A+</button>
+          <button type="button" class="fonte-btn" data-fonte="padrao" aria-label="Fonte padrão">↺</button>
+        </div>
+        <button id="btn-recarregar" type="button" class="btn btn-sm btn-outline" style="color:var(--cor-texto-claro);border-color:var(--cor-texto-claro)">↻ Recarregar</button>
+      </div>
+    </header>
+
+    <div class="menu-fundo" aria-hidden="true"></div>
+
+    <div class="layout">
+      <nav class="lateral" id="menu" aria-label="Menu principal">
+        <div class="menu-grupo">
+          <div class="menu-grupo-titulo">🏠 Início</div>
+          <div class="menu-item is-active" data-painel="p-painel">
+            <button type="button">Pendências <span id="badge-p-painel" class="menu-badge hidden">0</span></button>
+          </div>
+        </div>
+
+        <div class="menu-grupo">
+          <div class="menu-grupo-titulo">👥 Pessoas</div>
+          <div class="menu-item" data-painel="p-participantes">
+            <button type="button">Participantes</button>
+          </div>
+          <div class="menu-item" data-painel="p-grupos">
+            <button type="button">Grupos</button>
+          </div>
+          <div class="menu-item" data-painel="p-prefs">
+            <button type="button">Preferências</button>
+          </div>
+        </div>
+
+        <div class="menu-grupo">
+          <div class="menu-grupo-titulo">🍽️ Cardápio</div>
+          <div class="menu-item" data-painel="p-cardapio">
+            <button type="button">Itens e consumo</button>
+          </div>
+        </div>
+
+        <div class="menu-grupo">
+          <div class="menu-grupo-titulo">🧾 Preços</div>
+          <div class="menu-item" data-painel="p-encartes">
+            <button type="button">Encartes <span id="badge-p-encartes" class="menu-badge hidden">0</span></button>
+          </div>
+          <div class="menu-item" data-painel="p-ofertas-pend">
+            <button type="button">Ofertas para validar <span id="badge-p-ofertas-pend" class="menu-badge hidden">0</span></button>
+          </div>
+          <div class="menu-item" data-painel="p-ofertas">
+            <button type="button">Todas as ofertas</button>
+          </div>
+          <div class="menu-item" data-painel="p-precos">
+            <button type="button">Comparar preços</button>
+          </div>
+          <div class="menu-item" data-painel="p-produtos">
+            <button type="button">Produtos</button>
+          </div>
+        </div>
+
+        <div class="menu-grupo">
+          <div class="menu-grupo-titulo">🛒 Compras</div>
+          <div class="menu-item" data-painel="p-rodadas">
+            <button type="button">Próxima rodada</button>
+          </div>
+          <div class="menu-item" data-painel="p-compras">
+            <button type="button">Compras fechadas <span id="badge-p-compras" class="menu-badge hidden">0</span></button>
+          </div>
+          <div class="menu-item" data-painel="p-feitas">
+            <button type="button">Compras feitas <span id="badge-p-feitas" class="menu-badge hidden">0</span></button>
+          </div>
+        </div>
+
+        <div class="menu-grupo">
+          <div class="menu-grupo-titulo">💰 Rateio</div>
+          <div class="menu-item" data-painel="p-rateio">
+            <button type="button">Rateio</button>
+          </div>
+        </div>
+
+        <div class="menu-grupo">
+          <div class="menu-grupo-titulo">⚙️ Configuração</div>
+          <div class="menu-item" data-painel="p-config">
+            <button type="button">Eventos e parâmetros</button>
+          </div>
+          <div class="menu-item" data-painel="p-exportar">
+            <button type="button">Exportar</button>
+          </div>
+          <div class="menu-item" data-painel="p-historico">
+            <button type="button">Histórico</button>
+          </div>
+          <div class="menu-item" data-painel="p-senhas">
+            <button type="button">Senhas</button>
+          </div>
+        </div>
       </nav>
 
-      <div class="painel is-active" id="p-painel"></div>
+      <main class="conteudo" style="padding:var(--e4)">
+        <section class="painel is-active" id="p-painel">
+          <h2>Painel Principal e Pendências</h2>
+          <p class="helper-text">Veja abaixo o resumo rápido do evento e o que precisa da sua atenção imediata.</p>
+          <div id="painel-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--e3);margin-bottom:var(--e4)"></div>
+          <div id="pendencias" class="pendencias"></div>
+        </section>
 
-      <div class="painel" id="p-pessoas">
-        <h2>Participantes</h2>
-        <p class="helper-text">tipo: adulto, crianca ou bebe. eventos: janta;almoco. grupo_id liga a pessoa a um grupo pagador. Para tirar alguém, ponha ativo = Nao (nada é apagado).</p>
-        <div class="barra"><button class="btn btn-secondary btn-sm" id="btn-criar-grupos">Criar grupos a partir do campo "grupo_sugerido"</button></div>
-        <div id="g-participantes"></div>
-        <h2 class="mt-md">Grupos (núcleos que pagam juntos)</h2>
-        <p class="helper-text">pagador_unico = Sim: o grupo conta como uma unidade pagadora. Nao: cada membro paga a sua parte.</p>
-        <div id="g-grupos"></div>
-        <h2 class="mt-md">Preferências por pessoa</h2>
-        <div id="g-prefs"></div>
-      </div>
+        <section class="painel" id="p-participantes">
+          <h2>Participantes</h2>
+          <p class="helper-text">Cadastre e ajuste quem vai participar. O tipo pode ser adulto, criança ou bebê. O grupo liga a pessoa a um núcleo pagador. Para remover alguém, marque ativo como Não (nada é apagado).</p>
+          <div class="barra">
+            <button class="btn btn-secondary btn-sm" id="btn-criar-grupos" type="button">Criar grupos a partir do campo "grupo_sugerido"</button>
+          </div>
+          <div id="g-participantes" class="grade-wrap mt-sm"></div>
+        </section>
 
-      <div class="painel" id="p-cardapio">
-        <h2>Cardápio</h2>
-        <p class="helper-text">Linha só com categoria (ou categoria + subcategoria) e consumo = cota por pessoa daquele grupo, dividida entre os itens que cada pessoa marcou. Linha com item = opção escolhível; consumo dela vale quando não há cota acima. todos = Sim: entra para todos sem escolha. evento: janta, almoco ou ambos. unidade: g, kg, ml, l, un. Novas opções aparecem no formulário na hora, sem mexer no código.</p>
-        <div id="g-cardapio"></div>
-      </div>
+        <section class="painel" id="p-grupos">
+          <h2>Grupos (núcleos que pagam juntos)</h2>
+          <p class="helper-text">Se pagador único for Sim, o grupo conta como uma unidade pagadora inteira. Se for Não, cada membro paga a sua parte proporcional.</p>
+          <div id="g-grupos" class="grade-wrap mt-sm"></div>
+        </section>
 
-      <div class="painel" id="p-ofertas">
-        <h2>Encartes recebidos</h2>
-        <div id="g-encartes"></div>
-        <h2 class="mt-md">Ofertas aguardando validação</h2>
-        <p class="helper-text">Confira produto, preço, unidade e datas contra a imagem, ligue ao produto do catálogo e aprove. Ofertas iguais a uma já aprovada viram "duplicada".</p>
-        <div class="barra">
-          <button class="btn btn-success btn-sm" id="btn-aprovar-marcadas">Aprovar marcadas</button>
-          <button class="btn btn-outline btn-sm" id="btn-rejeitar-marcadas">Rejeitar marcadas</button>
-          <button class="btn btn-secondary btn-sm" id="btn-nova-oferta">+ Preço manual</button>
-        </div>
-        <div id="g-ofertas-pend"></div>
-        <h2 class="mt-md">Todas as ofertas</h2>
-        <div id="g-ofertas"></div>
-      </div>
+        <section class="painel" id="p-prefs">
+          <h2>Preferências por pessoa</h2>
+          <p class="helper-text">Visualize e ajuste restrições alimentares, restrições de bebidas e observações preenchidas por cada participante.</p>
+          <div id="g-prefs" class="grade-wrap mt-sm"></div>
+        </section>
 
-      <div class="painel" id="p-precos">
-        <h2>Comparação de preços</h2>
-        <div class="barra"><label>Evento <select id="precos-evento"></select></label></div>
-        <div id="t-precos"></div>
-        <h2 class="mt-md">Catálogo de produtos</h2>
-        <p class="helper-text">base: kg, l ou un. preco_manual = preço estimado por unidade-base, usado só quando não há oferta nem média. sinonimos ajudam o OCR a reconhecer o produto (separe com ;).</p>
-        <div id="g-produtos"></div>
-      </div>
+        <section class="painel" id="p-cardapio">
+          <h2>Cardápio: Itens e consumo</h2>
+          <p class="helper-text">Defina categorias, subcategorias, cotas de consumo e se os itens entram para todos automaticamente ou por escolha no formulário.</p>
+          <div id="g-cardapio" class="grade-wrap mt-sm"></div>
+        </section>
 
-      <div class="painel" id="p-rodadas">
-        <h2>Próxima rodada de compras</h2>
-        <div class="barra">
-          <label>Evento <select id="rodada-evento"></select></label>
-          <label>Data de corte <input type="date" id="rodada-corte" class="text-input" /></label>
-          <label>Quem paga a diferença <select id="rodada-quem"><option value="novos">só quem entrou depois</option><option value="todos">todos</option></select></label>
-          <button class="btn btn-primary btn-sm" id="btn-calcular">Calcular</button>
-        </div>
-        <div id="t-rodada"></div>
-        <h2 class="mt-md">Compras de rodadas fechadas</h2>
-        <p class="helper-text">Marque comprado e o valor real. O fechamento em si nunca muda; mudanças de lista entram na próxima rodada.</p>
-        <div id="g-compras"></div>
-      </div>
+        <section class="painel" id="p-encartes">
+          <h2>Encartes de supermercados</h2>
+          <p class="helper-text">Veja os encartes recebidos, verifique as imagens e selecione quais deseja gerenciar ou ocultar.</p>
+          <div class="barra">
+            <label><input type="checkbox" id="mostrar-excluidos" /> Mostrar encartes excluídos</label>
+          </div>
+          <div id="encartes-grid" class="encartes-grid mt-sm"></div>
+        </section>
 
-      <div class="painel" id="p-rateio">
-        <h2>Rateio</h2>
-        <div class="barra"><label>Rodada fechada <select id="rateio-fech"></select></label></div>
-        <div id="t-rateio"></div>
-      </div>
+        <section class="painel" id="p-ofertas-pend">
+          <h2>Ofertas para validar</h2>
+          <p class="helper-text">Confira produto, preço, unidade e datas contra a imagem do encarte, vincule ao produto correto do catálogo e aprove.</p>
+          <div class="barra" style="flex-wrap:wrap;gap:var(--e2)">
+            <input type="text" id="filtro-encarte" class="text-input" placeholder="Filtrar por encarte" style="max-width:220px" />
+            <button id="btn-limpar-filtro" type="button" class="btn btn-secondary btn-sm">Limpar filtro</button>
+            <button id="btn-marcar-todas" type="button" class="btn btn-outline btn-sm">Marcar todas</button>
+            <button id="btn-desmarcar" type="button" class="btn btn-outline btn-sm">Desmarcar</button>
+            <button id="btn-aprovar-marcadas" type="button" class="btn btn-success btn-sm">Aprovar marcadas</button>
+            <button id="btn-rejeitar-marcadas" type="button" class="btn btn-perigo btn-sm">Rejeitar marcadas</button>
+          </div>
+          <div id="g-ofertas-pend" class="grade-wrap mt-sm"></div>
+        </section>
 
-      <div class="painel" id="p-config">
-        <h2>Eventos</h2>
-        <div id="g-eventos"></div>
-        <h2 class="mt-md">Parâmetros</h2>
-        <div id="g-config"></div>
-      </div>
+        <section class="painel" id="p-ofertas">
+          <h2>Todas as ofertas</h2>
+          <p class="helper-text">Histórico completo de ofertas cadastradas e validadas no sistema.</p>
+          <div class="barra">
+            <button id="btn-nova-oferta" type="button" class="btn btn-secondary btn-sm">+ Preço manual</button>
+          </div>
+          <div id="g-ofertas" class="grade-wrap mt-sm"></div>
+        </section>
 
-      <div class="painel" id="p-exportar">
-        <h2>Exportar (CSV para Excel/Planilhas)</h2>
-        <div class="barra" id="botoes-exportar"></div>
-        <h2 class="mt-md">Histórico de alterações (últimas 300)</h2>
-        <div id="g-historico"></div>
-      </div>
-    </section>
-  </main>
+        <section class="painel" id="p-precos">
+          <h2>Comparar preços e produtos</h2>
+          <p class="helper-text">Analise a comparação de preços entre supermercados por evento e gerencie o catálogo de produtos base, preços manuais e sinônimos.</p>
+          <div class="barra">
+            <label>Evento <select id="precos-evento" class="text-input" style="display:inline-block;width:auto"></select></label>
+          </div>
+          <div id="t-precos" class="grade-wrap mt-sm"></div>
+          <h2 class="mt-md">Produtos do Catálogo</h2>
+          <div id="g-produtos" class="grade-wrap mt-sm"></div>
+        </section>
 
-  <script src="calculos.js?v=2026121402"></script>
-  <script src="comum.js?v=2026121402"></script>
-  <script src="admin.js?v=2026121402"></script>
+        <section class="painel" id="p-rodadas">
+          <h2>Próxima rodada de compras</h2>
+          <p class="helper-text">Monte a lista de compras da próxima rodada informando o evento, a data de corte e quem assume eventuais diferenças de novos participantes.</p>
+          <div class="barra" style="flex-wrap:wrap;gap:var(--e2)">
+            <label>Evento <select id="rodada-evento" class="text-input" style="display:inline-block;width:auto"></select></label>
+            <label>Data de corte <input type="date" id="rodada-corte" class="text-input" style="display:inline-block;width:auto" /></label>
+            <label>Quem paga a diferença <select id="rodada-quem" class="text-input" style="display:inline-block;width:auto">
+              <option value="novos">só quem entrou depois</option>
+              <option value="todos">todos</option>
+            </select></label>
+            <button id="btn-calcular" type="button" class="btn btn-primary btn-sm">Calcular</button>
+          </div>
+          <div id="t-rodada" class="grade-wrap mt-sm"></div>
+        </section>
+
+        <section class="painel" id="p-compras">
+          <h2>Compras fechadas</h2>
+          <p class="helper-text">Acompanhe as rodadas de compras já fechadas. O fechamento é definitivo; alterações futuras entram na rodada seguinte.</p>
+          <div id="g-compras" class="grade-wrap mt-sm"></div>
+        </section>
+
+        <section class="painel" id="p-feitas">
+          <h2>Compras feitas e Lançamentos</h2>
+          <p class="helper-text">Registre o que foi comprado de fato, informe valores reais e acople comprovantes fiscais.</p>
+          <div id="feitas-form"></div>
+          <div id="cupom-form" class="mt-sm"></div>
+          <div id="feitas-pend" class="mt-sm"></div>
+          <div id="feitas-resumo" class="mt-sm"></div>
+          <div id="g-lancamentos" class="grade-wrap mt-sm"></div>
+        </section>
+
+        <section class="painel" id="p-rateio">
+          <h2>Rateio</h2>
+          <p class="helper-text">Veja o rateio final dos custos dividido por participantes e grupos para uma rodada fechada específica.</p>
+          <div class="barra">
+            <label>Rodada fechada <select id="rateio-fech" class="text-input" style="display:inline-block;width:auto"></select></label>
+          </div>
+          <div id="t-rateio" class="grade-wrap mt-sm"></div>
+        </section>
+
+        <section class="painel" id="p-config">
+          <h2>Eventos e Parâmetros</h2>
+          <p class="helper-text">Configure as datas dos eventos (janta, almoço) e os parâmetros gerais do sistema.</p>
+          <div id="g-eventos" class="grade-wrap mt-sm"></div>
+          <h2 class="mt-md">Parâmetros</h2>
+          <div id="g-config" class="grade-wrap mt-sm"></div>
+        </section>
+
+        <section class="painel" id="p-exportar">
+          <h2>Exportar dados</h2>
+          <p class="helper-text">Baixe os dados em formato CSV para abrir no Excel ou Planilhas Google.</p>
+          <div class="barra" id="botoes-exportar" style="flex-wrap:wrap"></div>
+        </section>
+
+        <section class="painel" id="p-historico">
+          <h2>Histórico de alterações</h2>
+          <p class="helper-text">Registro das últimas 300 alterações realizadas no sistema para auditoria.</p>
+          <div id="g-historico" class="grade-wrap mt-sm"></div>
+        </section>
+
+        <section class="painel" id="p-senhas">
+          <h2>Gerenciamento de Senhas</h2>
+          <p class="helper-text">Altere senhas de acesso de administradores, participantes ou sua própria senha.</p>
+          <div id="senha-minha"></div>
+          <div id="senha-admins" class="mt-sm"></div>
+          <div id="senha-participante" class="mt-sm"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox hidden">
+    <button id="lightbox-fechar" type="button" class="lightbox-fechar" aria-label="Fechar imagem">×</button>
+    <div id="lightbox-corpo"></div>
+  </div>
+
+  <script src="calculos.js?v=2026121403"></script>
+  <script src="comum.js?v=2026121403"></script>
+  <script src="admin.js?v=2026121403"></script>
+  <script src="admin-ui.js?v=2026121403"></script>
+  <script src="admin-extra.js?v=2026121403"></script>
 </body>
 </html>

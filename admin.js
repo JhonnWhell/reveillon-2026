@@ -12,7 +12,7 @@ async function entrar() {
   if (await recarregar()) {
     try { sessionStorage.setItem("reveillon_admin", A.chave); } catch (_) {}
     $("tela-login").classList.add("hidden");
-    $("tela-admin").classList.remove("hidden");
+    $("layout-admin").classList.remove("hidden");
   }
 }
 
@@ -165,8 +165,11 @@ function montarTudo() {
   preencherSelectEventos("precos-evento"); preencherSelectEventos("rodada-evento");
   if (!$("rodada-corte").value) $("rodada-corte").value = config().proximo_corte || hoje();
   $("rodada-quem").value = config().quem_paga_rodada_extra === "todos" ? "todos" : "novos";
-  montarPainel(); montarPessoas(); montarCardapio(); montarOfertas(); montarPrecos(); montarComprasFechadas(); montarRateioSelect(); montarConfig(); montarExportar();
+  montarPessoas(); montarCardapio(); montarOfertas(); montarPrecos(); montarComprasFechadas(); montarRateioSelect(); montarConfig(); montarExportar();
   A.rodadaAtual = null; $("t-rodada").innerHTML = "";
+  // telas novas (admin-ui.js: início, pendências, encartes, menu; admin-extra.js: compras feitas, senhas)
+  if (typeof montarUI === "function") montarUI();
+  if (typeof montarExtras === "function") montarExtras();
 }
 
 function preencherSelectEventos(id) {
@@ -268,21 +271,8 @@ function montarCardapio() {
 }
 
 function montarOfertas() {
-  const encs = (A.d.Encartes || []).slice().reverse();
-  grade("g-encartes", "Encartes", encs, {
-    leitura: true, colunas: ["id", "enviado_em", "nome_arquivo", "mercado_informado", "enviado_por", "status", "tentativas", "modelo", "obs"],
-    extra: function (e, td) {
-      const a = el("a", "btn-link", "abrir"); a.href = "https://drive.google.com/file/d/" + encodeURIComponent(e.arquivo_id) + "/view"; a.target = "_blank"; a.rel = "noopener";
-      td.appendChild(a);
-      if (e.status === "erro" || e.status === "extraido") {
-        const b = el("button", "btn-link", "reprocessar"); b.type = "button";
-        b.addEventListener("click", async function () { carregando("..."); try { await post({ acao: "admin_reprocessar_encarte", id: e.id }); await recarregar(); } catch (x) { aviso(x.message); } finally { pronto(); } });
-        td.appendChild(b);
-      }
-    }
-  });
   const prods = function () { return (A.d.Produtos || []).map(function (p) { return { v: p.id, t: p.nome }; }); };
-  const colunas = ["id", "produto_texto", "produto_id", "marca_variedade", "mercado", "preco", "unidade", "qtd_embalagem", "unidade_embalagem", "preco_base", "base", "valido_de", "valido_ate", "dias_semana", "condicoes", "status", "origem"];
+  const colunas = ["id", "encarte_id", "produto_texto", "produto_id", "marca_variedade", "mercado", "preco", "unidade", "qtd_embalagem", "unidade_embalagem", "preco_base", "base", "valido_de", "valido_ate", "dias_semana", "condicoes", "status", "origem"];
   const sel = { produto_id: prods, status: ["pendente", "aprovada", "rejeitada", "duplicada"], unidade: ["kg", "g", "100g", "l", "ml", "un", "pacote", "bandeja", "caixa", "dz"] };
   const pend = (A.d.Ofertas || []).filter(function (o) { return o.status === "pendente"; }).map(function (o) {
     if (!o.produto_id) { // sugestão automática pelo nome ou sinônimo
@@ -295,7 +285,7 @@ function montarOfertas() {
     return o;
   });
   A.gradePend = grade("g-ofertas-pend", "Ofertas", pend, { colunas: colunas, selects: sel, somenteLeitura: ["preco_base", "base", "origem"], selecionar: true, novaLinha: false });
-  grade("g-ofertas", "Ofertas", (A.d.Ofertas || []).filter(function (o) { return o.status !== "pendente"; }).slice().reverse(), {
+  grade("g-ofertas", "Ofertas", (A.d.Ofertas || []).filter(function (o) { return o.status !== "pendente" && o.status !== "excluida"; }).slice().reverse(), {
     colunas: colunas, selects: sel, somenteLeitura: ["preco_base", "base", "origem"],
     novaLinha: { status: "aprovada", origem: "manual", unidade: "kg", valido_de: hoje() }
   });
@@ -583,7 +573,7 @@ function montarConfig() {
 
 function montarExportar() {
   const b = $("botoes-exportar"); b.innerHTML = "";
-  ["Participantes", "Grupos", "Preferencias", "Cardapio", "Produtos", "Ofertas", "Encartes", "Fechamentos", "Compras", "Rateios", "Historico"].forEach(function (t) {
+  ["Participantes", "Grupos", "Preferencias", "Cardapio", "Produtos", "Ofertas", "Encartes", "Lancamentos", "Fechamentos", "Compras", "Rateios", "Historico"].forEach(function (t) {
     const x = el("button", "btn btn-outline btn-sm", t); x.type = "button";
     x.addEventListener("click", function () { baixarArquivo(t + ".csv", Calc.csv((A.d[t] || []).map(function (l) { const o = Object.assign({}, l); delete o._linha; delete o.codigo; return o; }))); });
     b.appendChild(x);
@@ -604,12 +594,6 @@ document.addEventListener("DOMContentLoaded", function () {
   $("btn-entrar").addEventListener("click", entrar);
   $("chave").addEventListener("keydown", function (e) { if (e.key === "Enter") entrar(); });
   $("btn-recarregar").addEventListener("click", recarregar);
-  document.querySelectorAll(".aba-btn[data-aba]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      document.querySelectorAll(".aba-btn").forEach(function (x) { x.classList.toggle("is-active", x === b); });
-      document.querySelectorAll(".painel").forEach(function (p) { p.classList.toggle("is-active", p.id === "p-" + b.dataset.aba); });
-    });
-  });
   $("btn-criar-grupos").addEventListener("click", criarGruposSugeridos);
   $("btn-aprovar-marcadas").addEventListener("click", function () { validarMarcadas("aprovada"); });
   $("btn-rejeitar-marcadas").addEventListener("click", function () { validarMarcadas("rejeitada"); });
