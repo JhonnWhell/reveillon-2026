@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="font-normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Inscrição e cardápio do Réveillon 2026/2027 (janta de 31/12 e almoço de 01/01)." />
+  <title>Réveillon 2026/2027 — Inscrição e cardápio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="a11y-bar" role="region" aria-label="Ajuste de tamanho do texto">
+    <div class="container a11y-bar-inner">
+      <span class="a11y-label">Tamanho da letra:</span>
+      <div class="a11y-buttons" role="group" aria-label="Escolher tamanho da letra">
+        <button type="button" class="a11y-btn is-active" data-font="normal" aria-pressed="true">Normal</button>
+        <button type="button" class="a11y-btn" data-font="large" aria-pressed="false">Grande (A+)</button>
+        <button type="button" class="a11y-btn" data-font="xlarge" aria-pressed="false">Muito Grande (A++)</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <h1 class="site-title" id="titulo-site">Réveillon <span class="ano">2026/2027</span></h1>
+      <p class="site-subtitle">Inscrição, escolhas do cardápio e envio de encartes de mercado</p>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    <div id="global-alert" class="alert hidden" role="alert" aria-live="assertive">
+      <p id="global-alert-text" class="alert-text"></p>
+      <button id="btn-retry-load" type="button" class="btn btn-outline btn-sm hidden">Tentar novamente</button>
+    </div>
+    <div id="global-loading" class="loading-box hidden" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="global-loading-text" class="loading-text">Carregando...</p>
+    </div>
+
+    <!-- INÍCIO -->
+    <section id="tela-inicio" class="screen" aria-labelledby="h-inicio">
+      <h2 id="h-inicio" class="sr-only">Início</h2>
+      <div id="aviso-publico" class="info-banner hidden" role="note"></div>
+      <div class="card">
+        <h2>Os eventos</h2>
+        <div id="lista-eventos" class="evento-grid"></div>
+        <p id="info-corte" class="helper-text"></p>
+      </div>
+      <div class="home-actions">
+        <button id="btn-inscrever" type="button" class="btn btn-primary btn-xl">Fazer minha inscrição</button>
+        <button id="btn-editar" type="button" class="btn btn-secondary btn-xl">Editar minha inscrição</button>
+        <button id="btn-encarte" type="button" class="btn btn-outline btn-xl">Enviar foto de encarte de mercado</button>
+        <button id="btn-quem-vai" type="button" class="btn btn-outline btn-xl">Ver quem já se inscreveu</button>
+      </div>
+    </section>
+
+    <!-- EDITAR: escolher nome e código -->
+    <section id="tela-editar" class="screen hidden" aria-labelledby="h-editar">
+      <button type="button" class="btn btn-outline btn-back" data-voltar="tela-inicio">← Voltar</button>
+      <div class="card">
+        <h2 id="h-editar">Editar minha inscrição</h2>
+        <div class="form-group">
+          <label class="field-label" for="editar-nome">Seu nome</label>
+          <select id="editar-nome" class="text-input"></select>
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="editar-codigo">Código de edição (6 letras)</label>
+          <p class="example-note">Ele apareceu na tela quando você se inscreveu. Neste celular ele é lembrado sozinho.</p>
+          <input id="editar-codigo" class="text-input input-short" maxlength="6" autocomplete="off" autocapitalize="characters" />
+        </div>
+        <button id="btn-abrir-edicao" type="button" class="btn btn-primary btn-lg btn-full">Abrir minha inscrição</button>
+        <p class="helper-text">Perdeu o código? Fale com o organizador.</p>
+      </div>
+    </section>
+
+    <!-- FORMULÁRIO (passos) -->
+    <section id="tela-form" class="screen hidden" aria-label="Formulário de inscrição">
+      <div class="form-top-bar">
+        <div class="form-top-header">
+          <p class="active-user-badge" id="form-quem">Nova inscrição</p>
+          <button type="button" class="btn-link" data-voltar="tela-inicio">Cancelar</button>
+        </div>
+        <p class="progress-text" id="progresso-texto">Passo 1 de 4</p>
+        <div class="progress-bar-track"><div class="progress-bar-fill" id="progresso-barra" style="width:25%"></div></div>
+      </div>
+
+      <!-- Passo 1: dados -->
+      <div class="card passo" data-passo="1">
+        <h2>Seus dados</h2>
+        <div class="form-group">
+          <label class="field-label" for="f-nome">Nome (como a família te chama)</label>
+          <input id="f-nome" class="text-input" maxlength="60" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <span class="field-label">Esta pessoa é</span>
+          <div class="options-grid" id="f-tipo"></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="f-grupo">Família / grupo que paga junto (opcional)</label>
+          <p class="example-note">Ex.: "Grupo Fabiana". Quem paga junto escreve o mesmo nome de grupo.</p>
+          <input id="f-grupo" class="text-input" maxlength="60" list="lista-grupos" />
+          <datalist id="lista-grupos"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="f-telefone">WhatsApp (opcional)</label>
+          <input id="f-telefone" class="text-input input-short" inputmode="tel" maxlength="20" />
+        </div>
+      </div>
+
+      <!-- Passo 2: eventos -->
+      <div class="card passo hidden" data-passo="2">
+        <h2>Em quais eventos você vai?</h2>
+        <p class="helper-text">Pode marcar os dois.</p>
+        <div class="evento-grid" id="f-eventos"></div>
+      </div>
+
+      <!-- Passo 3: cardápio -->
+      <div class="card passo hidden" data-passo="3">
+        <h2>O que você gostaria de comer?</h2>
+        <p class="helper-text">Abra cada grupo e marque quantos quiser. Isso ajuda a calcular as compras. Itens marcados como "para todos" já estão garantidos.</p>
+        <div id="f-cardapio"></div>
+      </div>
+
+      <!-- Passo 4: restrições e revisão -->
+      <div class="card passo hidden" data-passo="4">
+        <h2>Restrições e observações</h2>
+        <div class="form-group">
+          <label class="field-label" for="f-restricoes">Alergia, intolerância ou algo que não pode comer</label>
+          <textarea id="f-restricoes" class="textarea-input" maxlength="300" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="f-obs">Outras observações</label>
+          <textarea id="f-obs" class="textarea-input" maxlength="500" rows="2"></textarea>
+        </div>
+        <h3>Confira antes de salvar</h3>
+        <div id="f-revisao" class="review-box"></div>
+      </div>
+
+      <div class="step-navigation">
+        <button id="btn-anterior" type="button" class="btn btn-outline btn-lg">← Voltar</button>
+        <button id="btn-proximo" type="button" class="btn btn-primary btn-lg">Continuar →</button>
+        <button id="btn-salvar" type="button" class="btn btn-success btn-lg hidden">Salvar inscrição</button>
+      </div>
+    </section>
+
+    <!-- SUCESSO -->
+    <section id="tela-sucesso" class="screen hidden" aria-labelledby="h-sucesso">
+      <div class="card success-card">
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <h2 id="h-sucesso">Inscrição salva!</h2>
+        <p>Guarde este código para editar depois (de outro celular):</p>
+        <div class="codigo-box" id="sucesso-codigo"></div>
+        <div class="home-actions">
+          <button id="btn-outra-pessoa" type="button" class="btn btn-primary btn-lg">Inscrever outra pessoa da família</button>
+          <button type="button" class="btn btn-outline btn-lg" data-voltar="tela-inicio">Voltar ao início</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENCARTE -->
+    <section id="tela-encarte" class="screen hidden" aria-labelledby="h-encarte">
+      <button type="button" class="btn btn-outline btn-back" data-voltar="tela-inicio">← Voltar</button>
+      <div class="card">
+        <h2 id="h-encarte">Enviar encarte ou panfleto de mercado</h2>
+        <p class="helper-text">Tire uma foto bem de frente (ou envie o PDF). O computador lê os preços sozinho e o organizador confere antes de usar.</p>
+        <div class="form-group">
+          <label class="field-label" for="enc-arquivo">Foto ou PDF</label>
+          <input id="enc-arquivo" type="file" accept="image/*,application/pdf" multiple class="text-input" />
+          <div id="enc-previa"></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="enc-mercado">Nome do mercado (se souber)</label>
+          <input id="enc-mercado" class="text-input" maxlength="60" />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="enc-quem">Seu nome (opcional)</label>
+          <input id="enc-quem" class="text-input" maxlength="60" />
+        </div>
+        <button id="btn-enviar-encarte" type="button" class="btn btn-success btn-lg btn-full">Enviar</button>
+        <p id="enc-resultado" class="helper-text" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- QUEM VAI -->
+    <section id="tela-quem" class="screen hidden" aria-labelledby="h-quem">
+      <button type="button" class="btn btn-outline btn-back" data-voltar="tela-inicio">← Voltar</button>
+      <div class="card">
+        <h2 id="h-quem">Quem já se inscreveu</h2>
+        <div id="quem-resumo" class="helper-text"></div>
+        <div class="table-wrapper"><table class="public-table" id="quem-tabela"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="calculos.js"></script>
+  <script src="comum.js"></script>
+  <script src="publico.js"></script>
+</body>
+</html>
