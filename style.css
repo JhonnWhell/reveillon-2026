@@ -1413,3 +1413,15 @@ h2, h3, .acao-titulo, .sub-card strong, .review-item-title { font-family: 'Plus 
   [data-tema="auto"] .btn-outline { border-color: #e5b842; }
   [data-tema="auto"] .progress-bar-fill { background: #e5b842; }
 }
+/* barra do formulário: nome à esquerda, Cancelar à direita; o passo fica numa linha própria */
+.form-top-bar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "quem sair" "passo passo" "barra barra"; align-items: center; gap: var(--e2) var(--e3); padding: var(--e3); }
+.form-top-header { display: contents; }
+.form-top-header .active-user-badge { grid-area: quem; justify-self: start; }
+.form-top-header .btn-link { grid-area: sair; }
+.form-top-bar .progress-text { grid-area: passo; margin: 0; }
+.form-top-bar .progress-bar-track { grid-area: barra; }
+/* revisão legível nos dois temas */
+.review-item-value { color: var(--cor-texto-escuro) !important; opacity: 1; text-align: left; }
+/* item que é só sugestão */
+.chip-sugestao { background: transparent; border: 1.5px dashed var(--cor-destaque); font-style: italic; }
+.btn-sugerir { margin-top: var(--e1); }

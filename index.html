@@ -9,8 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0f1f3d" />
-  <script src="tema-inicial.js?v=2026121404"></script>
-  <link rel="stylesheet" href="style.css?v=2026121404" />
+  <script src="tema-inicial.js?v=2026121405"></script>
+  <link rel="stylesheet" href="style.css?v=2026121405" />
+  <link rel="stylesheet" href="animacoes.css?v=2026121405" />
 </head>
 <body>
   <header class="topo" role="banner">
@@ -36,8 +37,7 @@
       <button id="btn-retry-load" type="button" class="btn btn-outline btn-sm hidden">Tentar novamente</button>
     </div>
     <div id="global-loading" class="loading-box hidden" role="status" aria-live="polite">
-      <div class="spinner" aria-hidden="true"></div>
-      <p id="global-loading-text" class="loading-text">Carregando...</p>
+      <div class="loading-card"><div class="spinner" aria-hidden="true"></div><p id="global-loading-text" class="loading-text">Carregando...</p></div>
     </div>
 
     <!-- INÍCIO -->
@@ -163,7 +163,7 @@
             <label class="field-label">Adicionar itens nesta categoria</label>
             <div class="add-outro">
               <input id="f-nova-cat-input" class="text-input" maxlength="50" placeholder="Ex.: Caipirinha" />
-              <button id="btn-add-nova-cat" type="button" class="btn btn-outline">+ Adicionar</button>
+              <button id="btn-add-nova-cat" type="button" class="btn btn-outline">+ Quero este</button>
             </div>
             <div id="f-nova-cat-chips" class="chips mt-sm"></div>
           </div>
@@ -262,10 +262,10 @@
     </section>
   </main>
 
-  <script src="calculos.js?v=2026121404"></script>
-  <script src="comum.js?v=2026121404"></script>
-  <script src="publico.js?v=2026121404"></script>
-  <script src="icones.js?v=2026121404"></script>
-  <script type="module" src="fogos.js?v=2026121404"></script>
+  <script src="calculos.js?v=2026121405"></script>
+  <script src="comum.js?v=2026121405"></script>
+  <script src="publico.js?v=2026121405"></script>
+  <script src="icones.js?v=2026121405"></script>
+  <script type="module" src="fogos.js?v=2026121405"></script>
 </body>
 </html>

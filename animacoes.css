@@ -1,0 +1,327 @@
+/* --------------------------------------------------------------
+   Animacoes Gerais – Família Réveillon 2026/2027
+   --------------------------------------------------------------
+   Uso exclusivo das variáveis de tema:
+   --cor-destaque, --cor-primaria, --cor-superficie,
+   --cor-texto-escuro, --cor-fundo, --cor-borda,
+   --sombra-elevado
+   -------------------------------------------------------------- */
+
+:root {
+  /* easing padrão para todas as animações */
+  --anim-easing: cubic-bezier(.2,.8,.2,1);
+}
+
+/* --------------------------------------------------------------
+   Utilitários
+   -------------------------------------------------------------- */
+.hidden {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------
+   1. Tela de carregamento global (full‑screen)
+   -------------------------------------------------------------- */
+#global-loading.loading-box {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  background: rgba(9, 14, 26, .55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* cartão central do loading */
+#global-loading.loading-box > .loading-card {
+  position: relative;
+  background: var(--cor-superficie);
+  border-radius: 20px;
+  box-shadow: var(--sombra-elevado);
+  padding: 28px 32px;
+  text-align: center;
+}
+
+/* texto do loading */
+#global-loading-text {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--cor-texto-escuro);
+}
+
+/* anel dourado giratório – único loop permitido */
+#global-loading.loading-box::before {
+  content: "";
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border: 4px solid var(--cor-destaque);
+  border-top-color: transparent;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: spin 1.2s linear infinite;
+}
+
+/* --------------------------------------------------------------
+   2. Botões e elementos interativos
+   -------------------------------------------------------------- */
+.btn,
+.acao-card,
+.tema-btn,
+.fonte-btn,
+.chip-x,
+.menu-item button,
+.pendencia,
+.encarte-thumb {
+  transition:
+    transform 150ms var(--anim-easing),
+    box-shadow 150ms var(--anim-easing);
+}
+
+/* hover – eleva 1 px e aplica sombra elevada */
+.btn:hover,
+.acao-card:hover,
+.tema-btn:hover,
+.fonte-btn:hover,
+.chip-x:hover,
+.menu-item button:hover,
+.pendencia:hover,
+.encarte-thumb:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--sombra-elevado);
+}
+
+/* active – leve escala */
+.btn:active,
+.acao-card:active,
+.tema-btn:active,
+.fonte-btn:active,
+.chip-x:active,
+.menu-item button:active,
+.pendencia:active,
+.encarte-thumb:active {
+  transform: scale(.97);
+}
+
+/* --------------------------------------------------------------
+   3. Entradas de telas (.screen)
+   -------------------------------------------------------------- */
+.screen:not(.hidden) {
+  animation: fadeSlideIn 250ms var(--anim-easing) forwards;
+}
+
+/* --------------------------------------------------------------
+   4. Details / Summary (acordão)
+   -------------------------------------------------------------- */
+details > summary {
+  position: relative;
+  cursor: pointer;
+}
+
+/* seta chevron dourada */
+details > summary::after {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-left: .4em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23" 
+          "%966e00' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") 
+          no-repeat center / contain;
+  transition: transform 200ms var(--anim-easing);
+}
+
+/* gira 90° quando aberto */
+details[open] > summary::after {
+  transform: rotate(90deg);
+}
+
+/* conteúdo interno entra com fade */
+details[open] > *:not(summary) {
+  animation: fadeIn 200ms var(--anim-easing) forwards;
+}
+
+/* --------------------------------------------------------------
+   5. Chips
+   -------------------------------------------------------------- */
+.chip {
+  opacity: 0;
+  transform: scale(.9);
+  animation: chipIn 200ms var(--anim-easing) forwards;
+}
+
+/* --------------------------------------------------------------
+   6. Ícone de sucesso e brilho do código
+   -------------------------------------------------------------- */
+.success-icon svg {
+  opacity: 0;
+  transform: scale(.8);
+  filter: drop-shadow(0 0 4px var(--cor-destaque));
+  animation: successIn 300ms var(--anim-easing) forwards;
+}
+
+/* efeito “shine” único */
+.codigo-box {
+  position: relative;
+  overflow: hidden;
+}
+.codigo-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg,
+    transparent,
+    var(--cor-destaque) 50%,
+    transparent);
+  transform: translateX(-100%);
+  animation: shine 600ms var(--anim-easing) forwards;
+}
+
+/* --------------------------------------------------------------
+   7. Moldura – cantos dourados (fade‑in simples)
+   -------------------------------------------------------------- */
+.moldura .corner {
+  opacity: 0;
+  animation: fadeIn 300ms var(--anim-easing) forwards;
+}
+
+/* --------------------------------------------------------------
+   8. Alertas e avisos
+   -------------------------------------------------------------- */
+.alert,
+.aviso {
+  transform: translateY(-100%);
+  animation: slideDown 250ms var(--anim-easing) forwards;
+}
+
+/* --------------------------------------------------------------
+   9. Barra de progresso
+   -------------------------------------------------------------- */
+.progress-bar-fill {
+  transition: width 400ms var(--anim-easing);
+}
+
+/* --------------------------------------------------------------
+  10. Entradas escalonadas (pendência, encarte‑card, kpi)
+  -------------------------------------------------------------- */
+.stagger-enter {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: fadeSlideIn 250ms var(--anim-easing) forwards;
+}
+
+/* aplica delay automático até o 8.º filho */
+.pendencia:nth-child(n),
+.encarte-card:nth-child(n),
+.kpi:nth-child(n) {
+  animation: fadeSlideIn 250ms var(--anim-easing) forwards;
+}
+.pendencia:nth-child(1),
+.encarte-card:nth-child(1),
+.kpi:nth-child(1) { animation-delay: 0ms; }
+.pendencia:nth-child(2),
+.encarte-card:nth-child(2),
+.kpi:nth-child(2) { animation-delay: 50ms; }
+.pendencia:nth-child(3),
+.encarte-card:nth-child(3),
+.kpi:nth-child(3) { animation-delay: 100ms; }
+.pendencia:nth-child(4),
+.encarte-card:nth-child(4),
+.kpi:nth-child(4) { animation-delay: 150ms; }
+.pendencia:nth-child(5),
+.encarte-card:nth-child(5),
+.kpi:nth-child(5) { animation-delay: 200ms; }
+.pendencia:nth-child(6),
+.encarte-card:nth-child(6),
+.kpi:nth-child(6) { animation-delay: 250ms; }
+.pendencia:nth-child(7),
+.encarte-card:nth-child(7),
+.kpi:nth-child(7) { animation-delay: 300ms; }
+.pendencia:nth-child(8),
+.encarte-card:nth-child(8),
+.kpi:nth-child(8) { animation-delay: 350ms; }
+
+/* --------------------------------------------------------------
+   11. Foco visível (acessibilidade)
+   -------------------------------------------------------------- */
+:focus-visible {
+  outline: 3px solid var(--cor-destaque);
+  outline-offset: 2px;
+  transition: outline-color 150ms var(--anim-easing);
+}
+
+/* --------------------------------------------------------------
+   12. Redução de movimento
+   -------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* loading‑ring: pausa rotação, mantém pulso de opacidade */
+  #global-loading.loading-box::before {
+    animation: pulseOpacity 1.5s ease-in-out infinite alternate;
+  }
+}
+
+/* --------------------------------------------------------------
+   Keyframes
+   -------------------------------------------------------------- */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulseOpacity {
+  from { opacity: .6; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes chipIn {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes successIn {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shine {
+  to { transform: translateX(100%); }
+}
+
+@keyframes slideDown {
+  to { transform: translateY(0); }
+}
+
+/* revisão: anel dentro do cartão, acima do texto */
+#global-loading.loading-box::before { content: none; }
+#global-loading .loading-card { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 220px; }
+#global-loading .spinner { width: 56px; height: 56px; border: 4px solid var(--cor-destaque); border-top-color: transparent; border-radius: 50%; animation: spin 1.1s linear infinite; background: none; }
+#global-loading-text { margin: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #global-loading .spinner { animation: none; opacity: .8; } }

@@ -49,7 +49,7 @@ window.addEventListener("popstate", function (e) {
 /* ---------------- carga ---------------- */
 async function carregar() {
   esconderAviso();
-  carregando("Carregando o cardápio...");
+  carregando("Carregando...");
   try {
     st.dados = await apiGet({ acao: "publico" });
     montarInicio();
@@ -158,7 +158,7 @@ function montarCardapio() {
     
     function atualizarContador() {
       const n = todasFolhas.filter(function (f) { return !Calc.sim(f.todos) && st.f.itens.indexOf(f.id) !== -1; }).length;
-      const qtdOutros = (st.f.outros[cat.nome] || "").split(";").filter(Boolean).length;
+      const qtdOutros = (st.f.outros[cat.nome] || "").split(";").map(function (x) { return x.trim(); }).filter(function (x) { return x && !ehSugestao(x); }).length;
       const totalCat = n + qtdOutros;
       cont.textContent = totalCat ? totalCat + " marcado(s)" : "";
     }
@@ -193,7 +193,8 @@ function montarCardapio() {
     
     const addRow = el("div", "add-outro");
     const inpOutro = el("input", "text-input"); inpOutro.maxLength = 200; inpOutro.placeholder = "Ex.: melão";
-    const btnAdd = el("button", "btn btn-outline", "+ Adicionar"); btnAdd.type = "button";
+    const btnAdd = el("button", "btn btn-outline", "+ Quero este"); btnAdd.type = "button";
+    const btnSug = botaoSugerir();
     
     const chipsDiv = el("div", "chips mt-sm");
     
@@ -202,9 +203,9 @@ function montarCardapio() {
       const listaStr = st.f.outros[cat.nome] || "";
       const itensArr = listaStr ? listaStr.split("; ").filter(Boolean) : [];
       itensArr.forEach(function (itemTexto) {
-        const chip = el("span", "chip", itemTexto);
+        const chip = chipLivre(itemTexto);
         const btnX = el("button", "chip-x", "×"); btnX.type = "button";
-        btnX.setAttribute("aria-label", "Remover " + itemTexto);
+        btnX.setAttribute("aria-label", "Remover " + semMarca(itemTexto));
         btnX.addEventListener("click", function () {
           const arr = (st.f.outros[cat.nome] || "").split("; ").filter(Boolean);
           const idx = arr.findIndex(function (x) { return Calc.norm(x) === Calc.norm(itemTexto); });
@@ -219,13 +220,14 @@ function montarCardapio() {
       });
     }
 
-    function adicionarItemOutro() {
-      const val = inpOutro.value.trim().replace(/\s+/g, " ");
+    function adicionarItemOutro(sugestao) {
+      const val = inpOutro.value.trim().replace(/\s+/g, " ").replace(/^\?+/, "");
       if (!val) return;
       const arr = (st.f.outros[cat.nome] || "").split("; ").filter(Boolean);
-      const jaExiste = arr.some(function (x) { return Calc.norm(x) === Calc.norm(val); });
-      if (!jaExiste) {
-        arr.push(val);
+      const idx = arr.findIndex(function (x) { return Calc.norm(semMarca(x)) === Calc.norm(val); });
+      if (idx !== -1) arr.splice(idx, 1);  // o mesmo item muda de "quero" para "sugestão" e vice-versa
+      {
+        arr.push((sugestao === true ? "?" : "") + val);
         st.f.outros[cat.nome] = arr.join("; ");
         renderizarChips();
         atualizarContador();
@@ -234,16 +236,18 @@ function montarCardapio() {
       inpOutro.value = "";
     }
 
-    btnAdd.addEventListener("click", adicionarItemOutro);
+    btnAdd.addEventListener("click", function () { adicionarItemOutro(false); });
+    btnSug.addEventListener("click", function () { adicionarItemOutro(true); });
     inpOutro.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); adicionarItemOutro(); }
+      if (e.key === "Enter") { e.preventDefault(); adicionarItemOutro(false); }
     });
 
     addRow.appendChild(inpOutro);
     addRow.appendChild(btnAdd);
     secOutros.appendChild(addRow);
+    secOutros.appendChild(btnSug);
     secOutros.appendChild(chipsDiv);
-    secOutros.appendChild(el("p", "helper-text mt-sm", "Se não achar na lista, adicione. O organizador junta nomes parecidos automaticamente."));
+    secOutros.appendChild(el("p", "helper-text mt-sm", "Não achou? Escreva e toque em \"Quero este\" se você vai comer ou beber. Se é só uma ideia para o cardápio, toque em \"Só sugerir\". Nomes parecidos são juntados sozinhos."));
     
     corpo.appendChild(secOutros);
     det.appendChild(corpo);
@@ -270,6 +274,13 @@ function montarCardapio() {
   }
 }
 
+/* Itens livres: "texto" = a pessoa quer comer/beber; "?texto" = só sugestão para o cardápio. */
+function ehSugestao(t) { return String(t).charAt(0) === "?"; }
+function semMarca(t) { return String(t).replace(/^\?/, ""); }
+function rotuloLivre(t) { return ehSugestao(t) ? semMarca(t) + " (sugestão)" : t; }
+function chipLivre(t) { const c = el("span", "chip" + (ehSugestao(t) ? " chip-sugestao" : ""), rotuloLivre(t)); return c; }
+function botaoSugerir() { const b = el("button", "btn btn-link btn-sugerir", "Só sugerir para o cardápio"); b.type = "button"; return b; }
+
 function renderizarCategoriasCriadas() {
   const container = $("f-categorias-criadas");
   if (!container) return;
@@ -283,7 +294,7 @@ function renderizarCategoriasCriadas() {
     const chipsDiv = el("div", "chips mt-sm");
     const itensArr = (cat.itens || "").split("; ").filter(Boolean);
     itensArr.forEach(function (itemTexto) {
-      const chip = el("span", "chip", itemTexto);
+      const chip = chipLivre(itemTexto);
       const btnX = el("button", "chip-x", "×"); btnX.type = "button";
       btnX.setAttribute("aria-label", "Remover " + itemTexto);
       btnX.addEventListener("click", function () {
@@ -321,7 +332,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!chipsCatDiv) return;
     chipsCatDiv.innerHTML = "";
     itensTempNovaCat.forEach(function (txt) {
-      const chip = el("span", "chip", txt);
+      const chip = chipLivre(txt);
       const btnX = el("button", "chip-x", "×"); btnX.type = "button";
       btnX.setAttribute("aria-label", "Remover " + txt);
       btnX.addEventListener("click", function () {
@@ -333,30 +344,32 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  function addItemTemp() {
+  function addItemTemp(sugestao) {
     if (!inputCatItem) return;
-    const val = inputCatItem.value.trim().replace(/\s+/g, " ");
+    const val = inputCatItem.value.trim().replace(/\s+/g, " ").replace(/^\?+/, "");
     if (!val) return;
-    if (!itensTempNovaCat.some(function (x) { return Calc.norm(x) === Calc.norm(val); })) {
-      itensTempNovaCat.push(val);
-      renderChipsTemp();
-    }
+    itensTempNovaCat = itensTempNovaCat.filter(function (x) { return Calc.norm(semMarca(x)) !== Calc.norm(val); });
+    itensTempNovaCat.push((sugestao === true ? "?" : "") + val);
+    renderChipsTemp();
     inputCatItem.value = "";
   }
 
   if (btnAddCatItem) {
-    btnAddCatItem.addEventListener("click", addItemTemp);
+    btnAddCatItem.addEventListener("click", function () { addItemTemp(false); });
+    const btnSugCat = botaoSugerir();
+    btnAddCatItem.parentNode.parentNode.insertBefore(btnSugCat, btnAddCatItem.parentNode.nextSibling);
+    btnSugCat.addEventListener("click", function () { addItemTemp(true); });
   }
   if (inputCatItem) {
     inputCatItem.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); addItemTemp(); }
+      if (e.key === "Enter") { e.preventDefault(); addItemTemp(false); }
     });
   }
 
   // ao avançar de passo, o que ficou digitado e não confirmado entra sozinho
   window.confirmarCategoriaPendente = function () {
     if (!inputCatNome || !inputCatNome.value.trim()) return;
-    if (inputCatItem && inputCatItem.value.trim()) addItemTemp();
+    if (inputCatItem && inputCatItem.value.trim()) addItemTemp(false);
     if (itensTempNovaCat.length && btnCriarCat) btnCriarCat.click();
   };
 
@@ -471,8 +484,14 @@ function montarRevisao() {
   linha("Eventos", st.f.eventos.map(function (id) { const e = eventoPorId(id); return e ? e.nome : id; }).join(" e "), 2);
   const porId = {}; st.dados.cardapio.forEach(function (r) { porId[r.id] = r; });
   const nomes = st.f.itens.filter(function (id) { return porId[id]; }).map(function (id) { return porId[id].item + (porId[id].variedade ? " " + porId[id].variedade : ""); });
-  const outros = Object.keys(st.f.outros).filter(function (k) { return st.f.outros[k]; }).map(function (k) { return k + ": " + st.f.outros[k]; });
-  linha("Escolhas do cardápio", nomes.concat(outros).join(", "), 3);
+  const quer = [], sugere = [];
+  Object.keys(st.f.outros).forEach(function (k) {
+    (st.f.outros[k] || "").split(";").map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (t) {
+      (ehSugestao(t) ? sugere : quer).push(semMarca(t) + " (" + k + ")");
+    });
+  });
+  linha("Escolhas do cardápio", nomes.concat(quer).join(", ") || "Nenhuma", 3);
+  if (sugere.length) linha("Sugestões para o cardápio", sugere.join(", "), 3);
 }
 
 async function salvar() {
@@ -481,7 +500,7 @@ async function salvar() {
   if (erroVal) return aviso(erroVal, "error");
 
   const btn = $("btn-salvar"); btn.disabled = true;
-  carregando("Salvando na planilha...");
+  carregando("Salvando...");
   try {
     const dados = Object.assign({}, st.f); delete dados.senha;  // a senha vai em chamada própria, nunca junto dos dados
     const corpo = { acao: "inscrever", dados: dados };
@@ -513,6 +532,7 @@ async function salvar() {
     st.dados = await apiGet({ acao: "publico" }).catch(function () { return st.dados; });
     montarInicio();
     ir("tela-sucesso");
+    if (typeof window.reveillonCelebrar === "function") window.reveillonCelebrar();
   } catch (e) {
     aviso(e.message, "error");
   } finally { pronto(); btn.disabled = false; }

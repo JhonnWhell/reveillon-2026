@@ -17,7 +17,7 @@ async function entrar() {
 }
 
 async function recarregar() {
-  carregando("Lendo a planilha...");
+  carregando("Carregando...");
   try {
     A.d = await apiPost({ acao: "admin_estado", chave: A.chave });
     esconderAviso();
