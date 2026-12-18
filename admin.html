@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0f1f3d" />
-  <script src="tema-inicial.js?v=2026121405"></script>
-  <link rel="stylesheet" href="style.css?v=2026121405" />
-  <link rel="stylesheet" href="admin.css?v=2026121405" />
-  <link rel="stylesheet" href="animacoes.css?v=2026121405" />
+  <script src="tema-inicial.js?v=2026121801"></script>
+  <link rel="stylesheet" href="style.css?v=2026121801" />
+  <link rel="stylesheet" href="admin.css?v=2026121801" />
+  <link rel="stylesheet" href="animacoes.css?v=2026121801" />
 </head>
 <body class="admin">
   <div id="global-alert" class="alert hidden" role="alert" aria-live="assertive">
@@ -90,8 +90,14 @@
           <div class="menu-item" data-painel="p-encartes">
             <button type="button">Encartes <span id="badge-p-encartes" class="menu-badge hidden">0</span></button>
           </div>
+          <div class="menu-item" data-painel="p-conferir">
+            <button type="button">Conferir ofertas <span id="badge-p-conferir" class="menu-badge hidden">0</span></button>
+          </div>
+          <div class="menu-item" data-painel="p-mercados">
+            <button type="button">Mercados</button>
+          </div>
           <div class="menu-item" data-painel="p-ofertas-pend">
-            <button type="button">Ofertas para validar <span id="badge-p-ofertas-pend" class="menu-badge hidden">0</span></button>
+            <button type="button">Ofertas para validar (planilha) <span id="badge-p-ofertas-pend" class="menu-badge hidden">0</span></button>
           </div>
           <div class="menu-item" data-painel="p-ofertas">
             <button type="button">Todas as ofertas</button>
@@ -183,6 +189,67 @@
             <label><input type="checkbox" id="mostrar-excluidos" /> Mostrar encartes excluídos</label>
           </div>
           <div id="encartes-grid" class="encartes-grid mt-sm"></div>
+        </section>
+
+        <section class="painel" id="p-conferir">
+          <h2>Conferir ofertas</h2>
+          <p class="helper-text">Uma oferta de cada vez, com o pedaço do encarte ao lado. Corrija o que estiver errado e aprove.</p>
+          <div class="conf-barra">
+            <span id="conf-progresso" class="conf-progresso"></span>
+            <button id="conf-voltar" type="button" class="btn btn-outline btn-sm">Voltar uma</button>
+            <button id="conf-gravar" type="button" class="btn btn-success btn-sm">Gravar decisões</button>
+          </div>
+          <div id="conf-palco"></div>
+        </section>
+
+        <section class="painel" id="p-mercados">
+          <h2>Mercados</h2>
+          <p class="helper-text">Sites de mercado que o computador visita sozinho todo dia para anotar os preços.</p>
+          <div class="barra">
+            <button id="btn-novo-mercado" type="button" class="btn btn-secondary btn-sm">+ Cadastrar mercado</button>
+          </div>
+
+          <div id="form-mercado" class="card hidden mt-sm" style="padding:var(--e3)">
+            <h3 id="mf-titulo">Cadastrar mercado</h3>
+            <input type="hidden" id="mf-id" />
+            <div class="conf-campo">
+              <label class="conf-rotulo" for="mf-nome">Nome do mercado</label>
+              <input type="text" id="mf-nome" class="text-input" placeholder="Super Maxi" />
+            </div>
+            <div class="conf-campo">
+              <label class="conf-rotulo" for="mf-fonte">Onde buscar o preço</label>
+              <select id="mf-fonte" class="text-input">
+                <option value="vipcommerce">Loja virtual (preço na hora)</option>
+                <option value="assai_json">Assaí — encarte em imagem</option>
+                <option value="encarte_pdf">Encarte em PDF na página da loja</option>
+              </select>
+              <p id="mf-ajuda" class="helper-text"></p>
+            </div>
+            <div class="conf-campo">
+              <label class="conf-rotulo" for="mf-url">Endereço da página</label>
+              <input type="text" id="mf-url" class="text-input" placeholder="https://..." />
+            </div>
+            <div class="conf-dupla">
+              <div class="conf-campo">
+                <label class="conf-rotulo" for="mf-loja">Qual loja (para você se achar)</label>
+                <input type="text" id="mf-loja" class="text-input" placeholder="Uberlândia - Segismundo Pereira" />
+              </div>
+              <div class="conf-campo">
+                <label class="conf-rotulo" for="mf-ref">Código da loja (se precisar)</label>
+                <input type="text" id="mf-ref" class="text-input" placeholder="244" />
+              </div>
+            </div>
+            <div class="conf-campo">
+              <label class="conf-rotulo" for="mf-hora">Buscar todo dia às</label>
+              <input type="time" id="mf-hora" class="text-input" value="06:00" style="max-width:160px" />
+            </div>
+            <div class="mercado-acoes">
+              <button id="mf-salvar" type="button" class="btn btn-success">Salvar</button>
+              <button id="mf-cancelar" type="button" class="btn btn-outline">Cancelar</button>
+            </div>
+          </div>
+
+          <div id="lista-mercados" class="mercados-lista mt-sm"></div>
         </section>
 
         <section class="painel" id="p-ofertas-pend">
@@ -295,11 +362,12 @@
     <div id="lightbox-corpo"></div>
   </div>
 
-  <script src="calculos.js?v=2026121405"></script>
-  <script src="comum.js?v=2026121405"></script>
-  <script src="admin.js?v=2026121405"></script>
-  <script src="admin-ui.js?v=2026121405"></script>
-  <script src="admin-extra.js?v=2026121405"></script>
-  <script src="icones.js?v=2026121405"></script>
+  <script src="calculos.js?v=2026121801"></script>
+  <script src="comum.js?v=2026121801"></script>
+  <script src="admin.js?v=2026121801"></script>
+  <script src="admin-ui.js?v=2026121801"></script>
+  <script src="admin-extra.js?v=2026121801"></script>
+  <script src="admin-mercados.js?v=2026121801"></script>
+  <script src="icones.js?v=2026121801"></script>
 </body>
 </html>

@@ -423,7 +423,7 @@ function montarEncartes() {
     const btnVer = el("button", "btn btn-outline btn-sm", "Ver ofertas");
     btnVer.type = "button";
     btnVer.addEventListener("click", function () {
-      irPara("p-ofertas-pend", "g-ofertas-pend");
+      irPara("p-conferir", "conf-palco");
       const filtroInp = document.getElementById("filtro-encarte");
       if (filtroInp) {
         filtroInp.value = enc.id;
@@ -656,6 +656,7 @@ function atualizarBadges() {
   // 1. Ofertas pendentes (#badge-p-ofertas-pend)
   const ofertasPend = (est.Ofertas || []).filter(function (o) { return o.status === "pendente"; }).length;
   setBadge("badge-p-ofertas-pend", ofertasPend);
+  setBadge("badge-p-conferir", ofertasPend);
 
   // 2. Encartes (erro + fila) (#badge-p-encartes)
   const encFila = (est.Encartes || []).filter(function (e) { return e.status === "pendente" || e.status === "processando" || e.status === "erro"; }).length;

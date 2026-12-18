@@ -170,6 +170,8 @@ function montarTudo() {
   // telas novas (admin-ui.js: início, pendências, encartes, menu; admin-extra.js: compras feitas, senhas)
   if (typeof montarUI === "function") montarUI();
   if (typeof montarExtras === "function") montarExtras();
+  // admin-mercados.js: cadastro de mercados e conferência de ofertas uma a uma
+  if (typeof montarMercadosEConferencia === "function") montarMercadosEConferencia();
 }
 
 function preencherSelectEventos(id) {

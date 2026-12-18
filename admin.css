@@ -560,3 +560,149 @@ body.admin .layout {
 #painel-kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)) !important; }
 .menu-item.is-active { background: transparent !important; color: #fff !important; }
 .kpi b { white-space: nowrap; font-size: 1.3rem !important; }
+
+/* ======================================================================== */
+/* Mercados e conferência de ofertas (admin-mercados.js)                     */
+/* Letras grandes, poucos campos por vez, botões largos: a conferência é     */
+/* feita por gente que não quer planilha.                                    */
+/* ======================================================================== */
+
+.mercados-lista {
+  display: grid;
+  gap: var(--e3);
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+.mercado-card {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: var(--e3);
+}
+
+.mercado-card.inativo { opacity: .6; }
+
+.mercado-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  justify-content: space-between;
+}
+
+.mercado-topo h3 { margin: 0; font-size: 1.15em; }
+
+.mercado-dados {
+  margin: var(--e2) 0;
+  display: grid;
+  gap: 2px;
+}
+
+.mercado-dado { display: flex; gap: var(--e2); justify-content: space-between; }
+.mercado-rotulo { color: var(--cor-subtexto); }
+
+.mercado-estado {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  font-size: .92em;
+  color: var(--cor-subtexto);
+  border-top: 1px solid var(--cor-borda);
+  padding-top: var(--e2);
+}
+
+.bolinha { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.b-verde { background: #2e9e5b; }
+.b-vermelha { background: #c8442f; }
+.b-cinza { background: #9aa0a6; }
+
+.mercado-acoes { display: flex; gap: var(--e2); margin-top: var(--e2); }
+
+/* ---------------------------------------------------------- conferência */
+
+.conf-barra {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  flex-wrap: wrap;
+  margin-bottom: var(--e3);
+}
+
+.conf-progresso { font-weight: 600; margin-right: auto; }
+
+.conf-cartao {
+  display: grid;
+  grid-template-columns: minmax(240px, 2fr) 3fr;
+  gap: var(--e4);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: var(--e4);
+}
+
+@media (max-width: 760px) {
+  .conf-cartao { grid-template-columns: 1fr; }
+}
+
+.conf-imagem { display: flex; flex-direction: column; gap: var(--e2); }
+
+.conf-moldura {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #f1f1f1;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.conf-moldura.tem-recorte { align-items: flex-start; justify-content: flex-start; }
+
+.conf-recorte { display: block; max-width: none; }
+
+.conf-semimagem {
+  color: var(--cor-subtexto);
+  font-size: .9em;
+  padding: var(--e3);
+  text-align: center;
+}
+
+.conf-campos { display: flex; flex-direction: column; gap: var(--e3); }
+
+.conf-campo { display: flex; flex-direction: column; gap: 4px; }
+
+.conf-rotulo { font-weight: 600; color: var(--cor-subtexto); font-size: .9em; }
+
+.conf-forte { font-size: 1.2em; font-weight: 600; }
+
+.conf-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); }
+
+.conf-antes { margin: 0; color: var(--cor-subtexto); font-size: .95em; }
+
+.conf-promo { display: flex; align-items: center; gap: var(--e2); font-size: 1.02em; }
+
+.conf-fonte { margin: 0; color: var(--cor-subtexto); font-size: .88em; }
+
+.conf-botoes {
+  display: flex;
+  gap: var(--e3);
+  flex-wrap: wrap;
+  margin-top: var(--e3);
+}
+
+.btn-grande {
+  font-size: 1.1em;
+  padding: var(--e3) var(--e4);
+  min-width: 170px;
+}
+
+.conf-fim {
+  text-align: center;
+  padding: var(--e5) var(--e3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e3);
+}
